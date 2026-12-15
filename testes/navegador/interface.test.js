@@ -44,3 +44,52 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });
+
+test('Lição de idiomas em modo foco: só a lição na tela, Continuar à vista e lição preservada ao trocar de área', async () => {
+  const srv = await servidor();
+  let nav;
+  try {
+    nav = await chromium.launch();
+    const p = await nav.newPage({viewport:{width:390, height:700}});
+    const erros = [];
+    p.on('pageerror', e => erros.push(e.message));
+    p.setDefaultTimeout(7000);
+    await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
+    await p.goto(srv.url);
+    await p.click('#mode-switch [data-mode="idiomas"]');
+    for (const b of await p.locator('#lang-row button').all()) assert.ok((await b.boundingBox()).height >= 44);
+    // "Começar" não encosta na faixa da unidade
+    const faixa = await p.locator('.tl-banner').first().boundingBox();
+    const comecar = await p.locator('.tl-comecar').boundingBox();
+    assert.ok(comecar.y >= faixa.y + faixa.height, 'Começar sobre a faixa da unidade');
+    await p.click('.tl-no.atual');
+    assert.ok(await p.locator('.tl-sessao').isVisible());
+    for (const sel of ['#lang-nav', '#lang-row', '#up-q #abrir']) assert.equal(await p.locator(sel).isVisible(), false, sel);
+    // Responde errado de propósito (abre "Como pronunciar") e confere que o Continuar ficou à vista
+    // A ordem das questões é sorteada: se a primeira não for de alternativas, sai (sem confirmação na 1ª) e recomeça.
+    let respondeu = false;
+    for (let i = 0; i < 25 && !respondeu; i++) {
+      const ops = p.locator('.tl-op:not([disabled])');
+      if (await ops.count()) { await ops.last().click(); await p.click('[data-tl="verificar"]'); respondeu = true; }
+      else { await p.click('.tl-x'); await p.click('.tl-no.atual'); }
+    }
+    assert.ok(respondeu, 'nenhuma lição começou com questão de alternativas');
+    const cont = p.locator('[data-tl="continuar"]');
+    await p.waitForTimeout(600);
+    const bc = await cont.boundingBox();
+    assert.ok(bc.y + bc.height <= 700 + 1, 'Continuar fora da tela');
+    await cont.click();
+    assert.equal(await p.evaluate(() => scrollY), 0);
+    // Ir para a Universidade no meio da lição: o botão Q volta e a lição continua ao retornar
+    await p.click('#mode-switch [data-mode="estudos"]');
+    assert.ok(await p.locator('#up-q #abrir').isVisible());
+    await p.click('#mode-switch [data-mode="idiomas"]');
+    assert.ok(await p.locator('.tl-sessao').isVisible());
+    // Sair pelo ✕ (com confirmação) devolve a barra de baixo
+    p.once('dialog', d => d.accept());
+    await p.click('.tl-x');
+    assert.ok(await p.locator('#lang-nav').isVisible());
+    assert.ok(await p.locator('#up-q #abrir').isVisible());
+    assert.deepEqual(erros, []);
+  } finally { await nav?.close(); await srv.fechar(); }
+});

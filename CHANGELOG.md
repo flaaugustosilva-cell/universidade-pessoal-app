@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## Interface · Lição de idiomas em modo foco (15/12/2026)
+
+- Durante uma lição da Trilha só a lição fica na tela: a barra de baixo, o seletor Inglês | Mandarim | Libras e o botão Q
+  somem e voltam ao sair. Antes, tocar em outro idioma no meio da lição descartava a lição sem aviso.
+- O botão Verificar fica fixo embaixo; depois de responder, a tela rola até o Continuar (antes ficava escondido quando
+  "Como pronunciar" abria); cada questão nova começa do topo, com a barra de progresso à vista.
+- "Começar" não cobre mais a faixa da unidade. Botões de idioma, "Como pronunciar" e o ✕ da lição com 44 px de toque.
+- No computador, a janela do Q abre alinhada à coluna do app, e não na borda da tela.
+- Nenhum registro, chave do aparelho ou ID mudou. Teste novo em `testes/navegador/interface.test.js`.
+
 ## Fase 1 · PR 3 — Backup integral e restauração segura (11/12/2026)
 
 - Novo `app/backup.js`: um arquivo (`up-backup/1`) com Universidade, Idiomas (inglês e mandarim), Trilha, Libras,

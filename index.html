@@ -277,7 +277,7 @@ body {background:#eaeef6;color:#192039}
     .tl-ajustes { margin-top: 18px; }
     .tl-sessao { display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 260px); }
     .tl-barra { display: flex; align-items: center; gap: 10px; }
-    .tl-x { width: 40px; height: 40px; border-radius: 12px; color: #64748b; font-size: 18px; flex-shrink: 0; }
+    .tl-x { width: 44px; height: 44px; border-radius: 12px; color: #64748b; font-size: 18px; flex-shrink: 0; }
     .tl-prog { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; } .tl-prog i { display: block; height: 100%; background: #0d9488; border-radius: 999px; transition: width .3s; }
     .tl-rep { font-size: 12px; font-weight: 800; color: #b45309; text-transform: uppercase; letter-spacing: .05em; }
     .tl-enun { font-size: 20px; font-weight: 700; color: #0f172a; line-height: 1.35; }
@@ -312,7 +312,7 @@ body {background:#eaeef6;color:#192039}
     .tl-fim-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .tl-fim-st div { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; } .tl-fim-st b { font-size: 20px; color: #0f172a; } .tl-fim-st small { font-size: 12px; color: #64748b; }
     /* ---------------- pronúncia */
-    .tl-guia-btn { align-self: flex-start; margin-top: 8px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
+    .tl-guia-btn { align-self: flex-start; margin-top: 8px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: 13px; font-weight: 700; padding: 6px 14px; min-height: 44px; border-radius: 999px; }
     .pr-det { background: rgba(255,255,255,.7); border-radius: 14px; padding: 8px 10px; color: #0f172a; }
     .pr-det > summary { font-weight: 700; font-size: 14px; cursor: pointer; }
     .pr-box { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -336,7 +336,7 @@ body {background:#eaeef6;color:#192039}
     /* ---------------- seletor de idioma e Libras */
     #lang-controls > [role="group"] { display: none !important; }
     .up-langrow { display: flex; gap: 6px; margin-top: 8px; }
-    .up-langrow button { flex: 1; padding: 7px 4px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #475569; background: #fff; border: 1px solid #e2e8f0; min-height: 36px; white-space: nowrap; }
+    .up-langrow button { flex: 1; padding: 7px 4px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #475569; background: #fff; border: 1px solid #e2e8f0; min-height: 44px; white-space: nowrap; }
     .up-langrow button[data-up-lang="en"].on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
     .up-langrow button[data-up-lang="zh"].on { background: #be123c; border-color: #be123c; color: #fff; }
     .up-langrow button[data-up-lang="libras"].on { background: #0f766e; border-color: #0f766e; color: #fff; }
@@ -420,6 +420,17 @@ body {background:#eaeef6;color:#192039}
     .ec-bts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .ec-passos { list-style: decimal; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: #334155; }
     .ec-atalho { display: flex; flex-direction: column; gap: 4px; border-color: #fecdd3; } .ec-atalho .ec-bts { justify-content: flex-start; }
+
+    /* ---------------- interface (15/12/2026) */
+    /* "Começar" não encosta na faixa da unidade */
+    .tl-no-w.tem-comecar { margin-top: 26px; }
+    /* Modo foco da lição: só a lição na tela (ver focoLicao em app/trilha.js) */
+    body.up-licao #lang-nav, body.up-licao #lang-row, body.up-licao #up-q { display: none !important; }
+    body.up-licao #app-shell { padding-bottom: 16px; }
+    body.up-licao .tl-sessao { min-height: calc(100vh - 190px); min-height: calc(100dvh - 190px); }
+    /* O botão Verificar fica sempre à vista, mesmo quando as opções passam da tela */
+    body.up-licao .tl-rod { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #f6f7fc 72%, rgba(246,247,252,0)); }
+    body.up-licao .tl-fb { scroll-margin-bottom: 16px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-slate-100">
@@ -2040,12 +2051,12 @@ body {background:#eaeef6;color:#192039}
   <script src="dados/recomendacoes.js?v=ee8f685d26"></script>
   <script src="app/pronuncia.js?v=219d71a5bc"></script>
   <script src="app/escrita.js?v=b1e3a3117b"></script>
-  <script src="app/trilha.js?v=78a2accf43"></script>
+  <script src="app/trilha.js?v=5a1fee26e3"></script>
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=74ef80c17b"></script>
+  <script src="app/universidade.js?v=82b328efe9"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
-  <script src="app/consulta.js?v=6960655ed6"></script>
+  <script src="app/consulta.js?v=35062177ef"></script>
 </body>
 </html>

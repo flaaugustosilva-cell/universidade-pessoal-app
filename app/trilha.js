@@ -159,9 +159,14 @@
     if (e.falar) T.speakText(e.falar, lang(), 1);
     render();
   }
+  // O retorno da resposta pode ficar abaixo da tela (sobretudo com "Como pronunciar" aberto): rola até o Continuar.
+  function mostrarContinuar() {
+    const b = document.querySelector('#main-content .tl-fb [data-tl="continuar"]');
+    if (b && b.scrollIntoView) b.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
   function continuar() {
     S.i++; S.resposta = ''; S.estado = 'respondendo'; S.msg = ''; S.fala = null; S.tentativas = 0;
-    if (S.i >= S.ex.length) concluir(); else { render(); autoAudio(); }
+    if (S.i >= S.ex.length) concluir(); else { render(); window.scrollTo(0, 0); autoAudio(); }
   }
   function concluir() {
     const L = lang(), perfeita = S.errosSessao === 0, xp = XP_LICAO + (perfeita ? XP_PERFEITA : 0);
@@ -186,7 +191,7 @@
         const feita = P[L].feitas[x.key], lib = liberada(us, x.key), eAtual = cur && cur.key === x.key, off = ['0', '42px', '64px', '42px', '0', '-42px', '-64px', '-42px'][k++ % 8];
         const cls = feita ? 'feita' : eAtual ? 'atual' : lib ? 'livre' : 'bloq';
         const icone = feita ? (feita.perfeita ? '★' : '✓') : x.tipo === 'revisao' ? '◆' : x.tipo === 'frases' ? '“”' : String(x.n);
-        return `<div class="tl-no-w" style="transform:translateX(${off})">${eAtual ? '<span class="tl-comecar">Começar</span>' : ''}
+        return `<div class="tl-no-w${eAtual ? ' tem-comecar' : ''}" style="transform:translateX(${off})">${eAtual ? '<span class="tl-comecar">Começar</span>' : ''}
           <button class="tl-no ${cls} ${L}" data-tl="licao" data-v="${esc(x.key)}" ${lib ? '' : 'disabled'} aria-label="${esc(u.cod)} ${esc(x.nome)}${feita ? ', concluída' : lib ? '' : ', bloqueada'}">${icone}</button>
           <small>${esc(x.nome)}</small></div>`;
       }).join('')}</div></div>`).join('');
@@ -301,13 +306,19 @@
     main = main || document.getElementById('main-content');
     if (S && S.lang !== lang()) S = null; // trocou de idioma no meio da lição
     if (!S && window.__escrita && window.__escrita.aberto()) {
-      if (lang() === 'zh') { window.__escrita.render(main); const lr0 = document.getElementById('lesson-row'); if (lr0) lr0.style.display = 'none'; return; }
+      if (lang() === 'zh') { focoLicao(false); window.__escrita.render(main); const lr0 = document.getElementById('lesson-row'); if (lr0) lr0.style.display = 'none'; return; }
       window.__escrita.fechar();
     }
     main.innerHTML = S ? viewSessao() : G ? viewGuia() : viewTrilha();
+    focoLicao(!!S);
+    if (S && !S.fim && S.estado !== 'respondendo') mostrarContinuar();
     const lr = document.getElementById('lesson-row'); if (lr) lr.style.display = 'none';
     const inp = document.getElementById('tl-in'); if (inp && S && S.estado === 'respondendo') inp.focus();
   }
+
+  // Durante a lição só aparece a lição: some a barra de baixo, o seletor de idioma e o botão Q (trocar de idioma
+  // no meio descartava a lição sem aviso). Para sair, o ✕ continua pedindo confirmação.
+  function focoLicao(on) { document.body.classList.toggle('up-licao', on); }
 
   // ---------------------------------------------------------------- eventos
   const main = document.getElementById('main-content');

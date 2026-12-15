@@ -753,6 +753,7 @@
   }
   function applyMode() {
     const est = S.mode === 'estudos';
+    if (est) document.body.classList.remove('up-licao'); // modo foco da lição de idiomas (app/trilha.js) vale só lá
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     show('lang-controls', !est); show('lang-row', !est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab')); show('lang-nav', !est); show('es-nav', est);
     const sub = document.getElementById('app-sub'); if (sub) sub.textContent = est ? 'Caderno · Exercícios · Aulas · Biblioteca' : 'EN · 中文 · Libras';
