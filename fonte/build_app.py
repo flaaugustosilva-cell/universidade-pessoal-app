@@ -294,7 +294,7 @@ def conferir_ids():
             for campo, ids in campos.items():
                 antigos = reg.setdefault(cod, {}).setdefault(grupo, {}).setdefault(campo, [])
                 antigos.extend(i for i in ids if i not in antigos)
-    reg_path.write_text(json.dumps(reg, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    reg_path.write_text(json.dumps(reg, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
 
 
 conferir_ids()
@@ -306,7 +306,7 @@ rep('  </script>\n</body>',
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 rep('</body>', script('app/consulta.js') + '</body>')
-(root / 'index.html').write_text(s, encoding='utf-8')
+(root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
 # Lista de arquivos para o service worker guardar (uso sem internet)
 assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
@@ -314,5 +314,5 @@ assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', '
          + [f'./dados/unidades/{p.name}' for p in unidades]
 sw = (root / 'sw.js').read_text(encoding='utf-8')
 sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
-(root / 'sw.js').write_text(sw, encoding='utf-8')
+(root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')
