@@ -76,5 +76,21 @@
     return erros;
   }
 
-  g.UPMigracoes = { ESQUEMA_ATUAL, idsPermanentes, validarIds, pendentesIds };
+  // 10/12/2026: a antiga Aula 001 virou M01.U01–U03 (Etapa n = M01.U0n). Renomeia os registros sem perder progresso.
+  // Altera o objeto recebido (como fazia em app/universidade.js) e devolve true se algo mudou.
+  // Usada na abertura do app e na restauração de backups antigos.
+  function aula001(S, agora) {
+    const M = { 'u001-e1': 'M01.U01:b1', 'u001-e2': 'M01.U02:b1', 'u001-e3': 'M01.U03:b1' };
+    let mudou = false;
+    const ren = (obj, f) => { if (!obj || typeof obj !== 'object') return; Object.keys(obj).forEach(k => { const n = f(k); if (n !== k) { if (!(n in obj)) obj[n] = obj[k]; delete obj[k]; mudou = true; } }); };
+    ren(S.srs, k => { const m = /^q:(u001-e\d):(\d+)$/.exec(k); return m && M[m[1]] ? `q:${M[m[1]]}:${m[2]}` : k; });
+    ren(S.pratica, k => M[k] || k);
+    ren(S.mapas, k => M[k] || k);
+    if (M[S.filtro]) { S.filtro = M[S.filtro]; mudou = true; }
+    if (S.contrib && S.contrib['AULA-001']) { (S.contrib['M01.U01'] = S.contrib['M01.U01'] || []).push(...S.contrib['AULA-001']); delete S.contrib['AULA-001']; mudou = true; }
+    if (mudou) S.migracoes = (S.migracoes || []).concat([{ em: agora || new Date().toISOString(), de: 'Aula 001', para: 'M01.U01–U03' }]);
+    return mudou;
+  }
+
+  g.UPMigracoes = { ESQUEMA_ATUAL, idsPermanentes, validarIds, pendentesIds, aula001 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,10 +18,10 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     const dados = () => p.evaluate(() => JSON.stringify(localStorage));
     const antes = await dados();
     await p.getByRole('button',{name:'Abrir QUANTUM'}).click();
-    await p.locator('#up-q input').fill('Popper');
-    await p.locator('#up-q form button').click();
+    await p.locator('#up-q #campo').fill('Popper');
+    await p.locator('#up-q #buscar').click();
     assert.match(await p.locator('#up-q #log').innerText(), /cisne negro/);
-    await p.locator('#up-q select').selectOption('0');
+    await p.locator('#up-q #aula').selectOption('0');
     await p.locator('#up-q #quiz').click();
     assert.match(await p.locator('#up-q #log').innerText(), /M01.U01/);
     await p.locator('#up-q #fechar').click();

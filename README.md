@@ -70,4 +70,7 @@ Só códigos do currículo: `Mxx.Uyy` (ex.: M01.U03). O conteúdo antes chamado 
 | `testes/` | Testes automatizados, só com dados fictícios (`npm test`; ver `testes/LEIA-ME.md`) |
 | `docs/linha-de-base-90aa013.md` | Linha de base da Fase 1 |
 | `CHANGELOG.md` | Histórico de mudanças |
+| `app/backup.js` | Backup integral e restauração segura (validação, prévia, substituir × mesclar, cópia prévia, reversão) |
+| `docs/diretrizes.md` | **Diretrizes permanentes** (simplicidade na experiência, proteção dos dados) — ler antes de qualquer mudança |
+| `docs/formato-backup.md` | Formato `up-backup/1` e regras da restauração |
 | `docs/recuperacao.md` | Como reverter o código e como recuperar dados (são coisas diferentes) |

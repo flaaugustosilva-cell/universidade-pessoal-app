@@ -1,1 +1,4 @@
 node_modules/
+# Backups pessoais nunca entram no repositório público
+*backup*.json
+copia-up_*.txt

@@ -169,6 +169,83 @@
 .es-ol { list-style: decimal; margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #334155; line-height: 1.5; }
 .es-term.es-warn { border-left: 3px solid #f59e0b; padding-left: 10px; border-top: none; margin-top: 6px; background: #fffbeb; border-radius: 6px; }
 .es-rel { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+
+/* Leitura e navegação compartilhadas */
+body {background:#eaeef6;color:#192039}
+#app-shell,#es-nav,#lang-nav {max-width:680px}
+#app-shell {background:#f6f7fc;box-shadow:0 0 36px #2026490b}
+#app-shell>header {padding:12px 18px;background:white;border-color:#e5e7ef}
+#app-title {font-size:17px;letter-spacing:-.45px}
+#app-sub {display:none}
+#mode-switch {background:#f0f1f8;border:0;padding:4px;margin-top:12px}
+#mode-switch button {min-height:44px;font-weight:600}
+#mode-switch .on {color:#4439bd;box-shadow:0 1px 4px #23245918}
+#es-nav,#lang-nav {padding-right:68px;background:#fff;box-shadow:0 -4px 20px #25345608}
+#es-nav .es-nav-btn,#lang-nav .nav-btn {min-width:0;font-size:clamp(10px,2.9vw,13px);letter-spacing:-.15px;gap:2px}
+#es-nav [aria-current=page] {background:#efefff;color:#483cc5}
+#main-content {padding:16px 16px 32px}
+#main-content>.es-card,.up-hero {border:1px solid #e5e7f2;border-radius:20px;box-shadow:0 2px 5px #24345604;overflow-wrap:anywhere}
+#main-content>.up-hero {position:relative;isolation:isolate;overflow:hidden;border:none;background:#2d2d68;color:white;padding:22px}
+.up-hero svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.up-label {display:block;letter-spacing:1.45px;font-size:11px;font-weight:700;text-transform:uppercase;color:#635ab3}
+.up-hero .up-label {color:#dcdafa}
+.up-hero h2,.up-module h2 {font-weight:700;letter-spacing:-.65px;line-height:1.22;text-wrap:balance}
+.up-hero h2 {max-width:74%;font-size:clamp(21px,5.7vw,28px);margin:10px 0 20px}
+.up-hero button {display:inline-flex;align-items:center;gap:19px;background:white;color:#302d72;font-size:14px;font-weight:700;min-height:44px;border-radius:12px;padding:0 17px}
+.up-hero button span {font-size:21px;font-weight:400}
+#main-content>.up-module {gap:0;padding:19px 18px 6px}
+.up-module h2 {font-size:20px;margin:5px 0 12px}
+.up-unit {display:grid;grid-template-columns:34px 1fr 14px;align-items:center;gap:12px;text-align:left;border-top:1px solid #edf0f7;padding:14px 0;font-size:15px;font-weight:600;line-height:1.35}
+.up-unit small {display:block;font-size:12px;font-weight:400;color:#596782;margin-top:3px}
+.up-num {display:grid;place-items:center;background:#efeeff;color:#5147be;aspect-ratio:1;border-radius:11px;font-size:13px}
+.up-unit>span:last-child {color:#767e99;font-size:22px;font-weight:400}
+#main-content>.up-tools {padding:4px 18px;gap:0}
+.up-tools>.es-details+details {border-top:1px solid #edf0f7}
+.up-tools>.es-details>summary {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;color:#293350;font-size:15px;font-weight:600;cursor:pointer}
+.up-tools>.es-details>summary::after {content:'+';color:#5449ba;font-size:19px;font-weight:400}
+.up-tools>.es-details[open]>summary::after {content:'−'}
+.up-tools>.es-details[open] {padding-bottom:16px}
+.up-tools p+p {margin-top:10px}
+.up-tools>a {margin:6px 0}
+.es-text,.es-ol li {font-size:15px;line-height:1.62}
+.es-details .es-ol li:before {content:none}
+.es-details .es-ol li {padding-left:2px;font-size:15px;line-height:1.6}
+.es-input {font-size:16px}
+.es-chip,.es-btn.es-sm,.es-link,#main-content select,.es-input {min-height:44px}
+.es-h3 {font-size:18px;letter-spacing:-.35px}
+.es-h2 {font-size:18px;letter-spacing:-.35px}
+.es-muted {color:#56647b}
+.es-details>summary {min-height:44px;padding:10px 0;cursor:pointer}
+.es-term[hidden],.es-card[hidden] {display:none}
+.up-filters {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up-filters select {width:100%;min-width:0}
+@media(max-width:359px) {
+ #main-content {padding:12px}
+ #es-nav {padding:6px 57px max(6px,env(safe-area-inset-bottom)) 2px}
+ #es-nav>div {gap:0}
+ #app-shell>header {padding:10px 12px}
+ #app-title {font-size:15px}
+ #main-content>.up-hero {padding:18px}
+}
+@media(min-width:550px) {
+ #main-content {padding:24px 30px}
+ #app-shell>header {padding:14px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+ #mode-switch {margin:0;flex:1;max-width:300px;min-width:235px}
+ #lang-row,#lesson-row {width:100%}
+ #main-content>.up-hero {padding:28px 30px}
+ .up-hero svg {width:72%;left:auto;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+ .up-hero h2 {max-width:64%}
+}
+
+.up-next {border-top:1px solid #edf0f7;padding:6px 0}
+.up-next .up-unit {width:100%}
+.up-next summary {font-size:14px}
+#main-content select {min-width:0;max-width:100%;text-overflow:ellipsis}
+.up-module .up-next .up-unit span:last-child {color:#767e99}
+.up-tools>.es-details>.es-terms {max-height:52vh;overflow:auto}
+
+#nm-titulo {scroll-margin-top:150px}
+.es-chip[data-es=exsub] {flex:1}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -416,9 +493,10 @@
 
   <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
 
-  <script src="app/nucleo.js?v=d5d947c1e1"></script>
-  <script src="app/migracoes.js?v=af5c2ca076"></script>
+  <script src="app/nucleo.js?v=3449f0b3db"></script>
+  <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="dados/ids-legado.js?v=afddb28fa6"></script>
+  <script src="app/backup.js?v=cbf157c997"></script>
   <script src="dados/curriculo.js?v=4668b46d3d"></script>
   <script src="dados/documentos.js?v=670a9ad025"></script>
   <script src="dados/situacao.js?v=15309ce5db"></script>
@@ -1772,7 +1850,7 @@
           <button id="import-btn" type="button" class="py-3.5 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i>Restaurar backup</button>
           <button id="open-reset-btn" type="button" class="py-3.5 rounded-2xl bg-white border border-slate-200 text-rose-600 font-bold text-sm">Zerar progresso</button>
         </div>
-        <p class="text-xs text-slate-500 text-center">O progresso fica salvo só neste aparelho. Faça backup de vez em quando.<br>Versão: ${esc(APP_VERSION)}</p>
+        <p class="text-xs text-slate-500 text-center">O progresso fica salvo só neste aparelho. Salve uma cópia de vez em quando e guarde em lugar seguro.<br>Versão: ${esc(APP_VERSION)}</p>
         ${state.customWords.length ? `
         <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-2">
           <h3 class="text-sm font-bold text-slate-900">Suas palavras adicionadas</h3>
@@ -1786,8 +1864,8 @@
       container.querySelectorAll('.vrate-btn').forEach(b => b.addEventListener('click', () => { state.voiceRate = parseFloat(b.dataset.vrate); saveState(); renderMain(); speakText(state.targetLang === 'zh' ? '我想学习。' : 'How do we know?', state.targetLang, 1); }));
       document.getElementById('play-lesson-btn').addEventListener('click', playWholeLesson);
       document.getElementById('open-add-word-btn').addEventListener('click', openAddWord);
-      document.getElementById('export-btn').addEventListener('click', exportBackup);
-      document.getElementById('import-btn').addEventListener('click', () => document.getElementById('import-file').click());
+      document.getElementById('export-btn').addEventListener('click', () => window.UPBackup.exportar().then(() => showToast('Arquivo da cópia gerado. Confira se ele está nos seus downloads.'), () => showToast('Não deu para gerar a cópia neste aparelho.')));
+      document.getElementById('import-btn').addEventListener('click', () => window.UPBackup.escolherArquivo());
       container.querySelectorAll('[data-del-word]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.delWord;
         state.customWords = state.customWords.filter(w => w.id !== id);
@@ -1964,10 +2042,10 @@
   <script src="app/escrita.js?v=b1e3a3117b"></script>
   <script src="app/trilha.js?v=78a2accf43"></script>
   <script src="app/revisar.js?v=94306e0c58"></script>
-  <script src="app/recomendacoes.js?v=4d9a1f183a"></script>
+  <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=d8f5ebb0ca"></script>
+  <script src="app/universidade.js?v=74ef80c17b"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
-  <script src="app/consulta.js?v=2911f25db4"></script>
+  <script src="app/consulta.js?v=6960655ed6"></script>
 </body>
 </html>

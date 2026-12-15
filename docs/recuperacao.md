@@ -26,10 +26,19 @@ O que acontece com os dados depois de reverter o PR de IDs permanentes (testado)
 | `srsConflitos` (dentro de `up_universidade_v1`) | Conflito na conversão de IDs | Progresso que não pôde ocupar o ID novo |
 | `migracoes` (dentro de `up_universidade_v1`) | Toda migração | Data, tipo, quantos convertidos e conflitos, nome da cópia prévia |
 | `trilingua_state_v2`, `trilingua_teste_estudos_v2` | Versões antigas | Registros do TriLingua, nunca apagados |
+| `up_pre_restauracao:<data>` | Antes de cada restauração de backup | Texto de cada registro que ia mudar (`anteriores`) |
+| `up_conflitos_restauracao` | Mescla com divergências | Valor do aparelho e do backup para cada divergência |
+| `up_restauracao_pendente` | Durante uma restauração (apagado no fim) | Diário: cópia usada e chaves gravadas/criadas |
 
 Nenhuma dessas cópias é apagada pelo app.
 
-## 3. Como recuperar um registro (até o PR de backup trazer isso para a tela)
+## 3. Como recuperar um registro
+
+**Pela tela (a partir do PR 3):** Universidade › Caderno › *Backup completo do app* (ou Idiomas › Aulas) ›
+*Restaurar backup*. O app valida o arquivo, mostra a prévia e pede *Substituir* ou *Mesclar*. Antes de gravar, guarda o
+estado atual em `up_pre_restauracao:<data>`. Formato e regras em `docs/formato-backup.md`.
+
+**Pelo console**, para cópias que ainda não têm tela (quarentena, pré-migração, pré-restauração):
 
 1. Quando o app mostra o aviso vermelho, use **Baixar cópia**: o arquivo é o texto exato do registro.
 2. Para ver as cópias guardadas: abra o app no navegador do computador, abra o console (F12) e rode
@@ -38,6 +47,17 @@ Nenhuma dessas cópias é apagada pelo app.
 4. Para pôr uma cópia de volta (substitui o registro atual; salve o atual antes, do mesmo jeito):
    `localStorage.setItem('up_universidade_v1', localStorage.getItem('<nome da cópia>'))` e recarregue a página.
    Um registro no formato antigo é migrado de novo automaticamente, com nova cópia prévia.
+5. Uma cópia `up_pre_restauracao:<data>` guarda, em `anteriores`, o texto de cada registro antes da restauração
+   (`null` = não existia). Para desfazer uma restauração concluída, ponha cada um de volta como no passo 4.
 
-O PR de backup integral vai oferecer isso na tela, com validação e cópia prévia, incluindo quarentenas,
-cópias pré-migração, conflitos e histórico.
+## 4. Restauração interrompida
+
+Se o app fechar no meio de uma restauração, ao reabrir ele confere o diário `up_restauracao_pendente`: se todas as
+gravações tinham terminado, só limpa o diário; se não, desfaz pela cópia `up_pre_restauracao:<data>`, confere e avisa.
+Se não conseguir desfazer, ou não conseguir apagar o diário, todas as áreas ficam bloqueadas para gravação, para nada
+ser perdido. Nesse caso:
+
+1. Baixe a cópia pelo aviso e faça um backup completo, se possível.
+2. No console: `JSON.parse(localStorage.getItem('up_restauracao_pendente'))` mostra a cópia e as chaves envolvidas.
+3. Ponha de volta os valores de `anteriores` da cópia (passo 5 da seção 3), remova as chaves listadas em `criadas` e, por
+   fim, `localStorage.removeItem('up_restauracao_pendente')`. Recarregue.

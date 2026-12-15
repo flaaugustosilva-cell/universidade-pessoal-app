@@ -1,5 +1,29 @@
 # Histórico de mudanças
 
+## Fase 1 · PR 3 — Backup integral e restauração segura (11/12/2026)
+
+- Novo `app/backup.js`: um arquivo (`up-backup/1`) com Universidade, Idiomas (inglês e mandarim), Trilha, Libras,
+  Recomendações, quarentenas, cópias pré-migração e pré-restauração, chaves antigas do TriLingua, conflitos e históricos.
+  SHA-256 para detectar corrupção (não é criptografia). Formato em `docs/formato-backup.md`.
+- Restauração: validação estrutural e de conteúdo antes de qualquer gravação; backups antigos (só Universidade ou só
+  Idiomas) migrados antes de entrar; prévia por área; escolha entre substituir e mesclar (divergências guardadas em
+  `up_conflitos_restauracao`, aparelho prevalece); cópia prévia conferida, diário e reversão automática em falha ou
+  interrupção; cópias nunca sobrescritas; restaurar o mesmo arquivo de novo não duplica nada.
+- Botões na Universidade (Caderno) e em Idiomas › Aulas. A restauração antiga da Universidade (que mesclava sem
+  validar) e a de Idiomas (que trocava sem cópia) saíram.
+- Migração Aula 001 → M01 passou para `app/migracoes.js` (mesmo comportamento), para valer também nos backups.
+- Núcleo: `congelar()` (nada é gravado depois de restaurar, até recarregar), `aviso()` e bloqueio silencioso.
+- Revisão de simplicidade (diretriz de 11/12, `docs/diretrizes.md`): textos simples ("Cópia dos seus estudos",
+  "Salvar cópia", "Recuperar de uma cópia"); recuperar **junta** automaticamente (nada do aparelho é apagado);
+  "Trocar", tabelas, migrações e motivos técnicos ficam em "Detalhes e opções avançadas"; erros explicados em uma frase;
+  janela que sobe de baixo no celular e fica centralizada no computador, botões de 48 px.
+- Revisão final (11/12): a remoção do diário de restauração era ignorada se falhasse, e a reabertura desfaria uma
+  restauração já concluída. Agora a remoção é conferida; o diário guarda a impressão das gravações previstas e a
+  reabertura distingue "terminou" (conclui, não desfaz) de "parou no meio" (desfaz e confere); diário ilegível é
+  descartado (nenhum registro tinha mudado); se algo não puder ser resolvido, as áreas ficam bloqueadas para gravação
+  com bloqueio que leitura nenhuma libera; a cópia prévia nunca é apagada depois de conferida. Mensagens só afirmam o
+  que foi conferido. 9 testes novos (79 no total).
+
 ## Fase 1 · PR 2 — IDs permanentes e migração segura (11/12/2026)
 
 - Perguntas (`p01`...), exercícios (`x01`...) e termos do glossário (slug do termo) de M01.U01–U03 ganharam `id` permanente.
