@@ -310,3 +310,29 @@ test('Q1.1: código antigo (v1) é apagado ao abrir; desligar apaga a chave do a
     assert.equal(await temChave(), false);
   } finally { await nav?.close(); await srv.fechar(); }
 });
+
+test('Q1.1: "não perguntar de novo" não cobre texto selecionado, outro destino nem conversa nova', async () => {
+  const srv = await servidor(); let nav;
+  try {
+    nav = await chromium.launch();
+    const { p, pedidos } = await abrir(nav, srv);
+    await perguntar(p, 'Primeira');
+    await p.locator('#up-q #previaSempre').check();
+    await p.locator('#up-q #enviar').click();
+    await p.locator('#up-q #log .ia').first().waitFor();
+    // 1) texto selecionado na tela: a prévia volta, mostrando todo o texto, mesmo com a opção marcada
+    await p.locator('#up-q #fechar').click();
+    await p.evaluate(() => { const el = document.querySelector('h1, h2, p'); const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); });
+    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await p.locator('#up-q #trecho').click();
+    assert.equal(await p.locator('#up-q #previa').isVisible(), true);
+    assert.match(await p.locator('#up-q #previaTexto').innerText(), /TODO o texto que você selecionou/);
+    assert.equal(pedidos.length, 1);
+    await p.locator('#up-q #cancelar').click();
+    // 2) conversa nova: a opção é desfeita
+    await p.locator('#up-q #nova').click();
+    await perguntar(p, 'Depois da conversa nova');
+    assert.equal(await p.locator('#up-q #previa').isVisible(), true);
+    assert.equal(pedidos.length, 1);
+  } finally { await nav?.close(); await srv.fechar(); }
+});
