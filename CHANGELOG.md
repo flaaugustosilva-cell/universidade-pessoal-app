@@ -9,6 +9,8 @@
 - Cada aula tem "Como estudar esta aula" (PELA em 4 passos), recolhido por padrão.
 - Título "Universidade Pessoal" nas duas áreas; o selo de dias e XP repetido no topo de Idiomas saiu (continua na Trilha).
 - Biblioteca: "Adicionar material seu" fica recolhido; a cópia dos estudos fica só no Caderno.
+- Ícone novo do app (Q com órbita sobre um livro aberto, ilustração escolhida pelo estudante): `icon-192.png`, `icon-512.png`
+  e `icon-maskable-512.png` (arte a 80% do quadro, dentro da área segura do Android).
 - Nenhum registro, chave do aparelho ou ID mudou. Testes novos: `testes/unidade/documentos.test.js` e mais conferências
   em `testes/navegador/interface.test.js`.
 
