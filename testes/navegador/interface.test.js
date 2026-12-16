@@ -44,10 +44,11 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     assert.equal(await p.evaluate(() => document.activeElement.id), 'nm-titulo');
     // Mesmo título nas duas áreas; o selo de dias e XP repetido no topo não aparece
     await p.click('#mode-switch [data-mode="idiomas"]');
-    assert.equal(await p.textContent('#app-title'), 'Universidade Pessoal');
+    assert.equal(await p.textContent('#app-title'), 'Quantum');
     assert.equal(await p.locator('#lang-controls').isVisible(), false);
     await p.click('#mode-switch [data-mode="estudos"]');
-    assert.equal(await p.textContent('#app-title'), 'Universidade Pessoal');
+    assert.equal(await p.textContent('#app-title'), 'Quantum');
+    assert.equal(await p.title(), 'Quantum');
     // Caderno: a unidade em estudo vem do ponto de retomada; a aula traz o roteiro de estudo (PELA), recolhido
     await p.click('[data-es-tab="caderno"]');
     assert.match(await p.textContent('.up-hero .up-label'), /M01\.U03/);

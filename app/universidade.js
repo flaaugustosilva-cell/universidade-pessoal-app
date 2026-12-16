@@ -764,7 +764,7 @@
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     show('lang-controls', !est); show('lang-row', !est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab')); show('lang-nav', !est); show('es-nav', est);
     const sub = document.getElementById('app-sub'); if (sub) sub.textContent = est ? 'Caderno · Exercícios · Aulas · Biblioteca' : 'EN · 中文 · Libras';
-    const tit = document.getElementById('app-title'); if (tit) tit.textContent = 'Universidade Pessoal';
+    const tit = document.getElementById('app-title'); if (tit) tit.textContent = 'Quantum';
     document.querySelectorAll('#mode-switch [data-mode]').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => { b.setAttribute('aria-current', b.dataset.esTab === S.tab ? 'page' : 'false'); b.className = b.dataset.esTab === S.tab ? NAV_ON : NAV_OFF; });
   }

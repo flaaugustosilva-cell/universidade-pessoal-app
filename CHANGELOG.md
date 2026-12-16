@@ -11,6 +11,8 @@
 - Biblioteca: "Adicionar material seu" fica recolhido; a cópia dos estudos fica só no Caderno.
 - Ícone novo do app (Q com órbita sobre um livro aberto, ilustração escolhida pelo estudante): `icon-192.png`, `icon-512.png`
   e `icon-maskable-512.png` (arte a 80% do quadro, dentro da área segura do Android).
+- O app passa a se chamar **Quantum** (título, aba do navegador e nome na tela inicial); o ícone substitui o "UP" no topo.
+  As áreas Universidade e Idiomas e o botão Q continuam. Endereço, chaves do aparelho, IDs e formato da cópia não mudam.
 - Nenhum registro, chave do aparelho ou ID mudou. Testes novos: `testes/unidade/documentos.test.js` e mais conferências
   em `testes/navegador/interface.test.js`.
 
