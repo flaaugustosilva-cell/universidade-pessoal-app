@@ -12,7 +12,8 @@
 (() => {
   'use strict';
   const aulas = (window.UP_UNIDADES_LISTA || []).filter(u => u && !u.obsoleto).flatMap(u =>
-    (u.etapas || []).filter(e => e && !e.obsoleto && e.ideia && e.pontos?.length && e.perguntas?.length)
+    (u.etapas || []).map((e, i) => e && ({...e, idEtapa: u.codigo + ':' + (e.id || 'e' + (i + 1))}))
+      .filter(e => e && !e.obsoleto && e.ideia && e.pontos?.length && e.perguntas?.length)
       .map(e => ({...e, codigo:u.codigo, pontos:e.pontos.filter(p => p && !p.obsoleto),
         perguntas:e.perguntas.filter(q => q && !q.obsoleto)})))
     .filter(e => e.pontos.length && e.perguntas.length);
@@ -45,6 +46,7 @@
       #modos button{flex:1;padding:6px}
       #modos button[aria-pressed="true"]{background:#302d72;color:white}
       select{margin:12px;width:calc(100% - 24px);font-size:16px}
+      #onde{margin:8px 12px 0;font-size:13px;color:#4a5878}
       #log{height:clamp(112px,30dvh,300px);overflow:auto;background:#f1f5fb;padding:12px;overscroll-behavior:contain}
       p{padding:11px;margin:0 0 8px;border-radius:14px;background:white;overflow-wrap:anywhere;white-space:pre-line}
       .eu{margin-left:26px;background:#d6f6ed}
@@ -69,6 +71,7 @@
         <button id="modoAulas" aria-pressed="true">Minhas aulas</button>
         <button id="modoIA" aria-pressed="false">IA online</button>
       </div>
+      <p id="onde" role="note" hidden></p>
       <select id="aula" aria-label="Escolher aula"></select>
       <div id="cfg" class="caixa" hidden>
         <p><b>Ligar a IA neste aparelho</b></p>
@@ -325,8 +328,26 @@
   }
 
   // ------------------------------------------------------------------ eventos
+  // Q2.0: onde o estudante está (só leitura local, nada é enviado nem gravado). Sem contexto, nada muda.
+  function lerContexto() {
+    let c = null;
+    try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
+    const onde = get('#onde');
+    if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
+    const partes = [c.area];
+    if (c.unidade) partes.push(c.unidade + (c.titulo ? ' · ' + c.titulo : ''));
+    if (c.etapa) partes.push(c.etapa);
+    if (c.atividade) partes.push(c.atividade);
+    onde.textContent = 'Você está em: ' + partes.join(' › ');
+    onde.hidden = false;
+    // Pré-seleciona a aula aberta (só muda o seletor do Q; a prévia continua mostrando o que sairia).
+    let i = c.etapaId ? aulas.findIndex(a => a.idEtapa === c.etapaId) : -1;
+    if (i < 0 && c.unidade) { const k = aulas.map(a => a.codigo).lastIndexOf(c.unidade); i = k; }
+    if (i >= 0 && i !== escolha.selectedIndex && !historico.length) { escolha.selectedIndex = i; pista = pergunta = 0; }
+  }
   get('#abrir').onclick = () => {
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
+    lerContexto();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');

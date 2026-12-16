@@ -1,5 +1,12 @@
 # Histórico de mudanças
 
+## Botão Q · Contexto da aula aberta (Q2.0, 16/12/2026)
+
+- Ao abrir o Q aparece, discreto, "Você está em: Aulas › M01.U03 · Lógica e argumentação › Bloco 1" (ou Caderno,
+  Exercícios, Biblioteca). A aula aberta já vem escolhida no seletor do Q.
+- Só leitura no próprio aparelho: nada é enviado, nada é gravado, nenhuma permissão nova. Respostas, anotações,
+  domínio, revisões e XP não fazem parte do contexto. Testes novos em `testes/navegador/contexto.test.js`.
+
 ## Botão Q · Preparar a IA online (Q1.1, 16/12/2026)
 
 - Em "IA online" → ⚙: **Copiar impressão** e **Testar a ponte**. O teste diz em português qual passo da
