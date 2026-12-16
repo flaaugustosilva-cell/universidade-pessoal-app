@@ -44,10 +44,11 @@ def script(rel):
 
 
 # ---------------------------------------------------------------- identidade
-rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Universidade" />')
-rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Universidade Pessoal</title>')
-rep('flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', 'flex items-center justify-center font-bold text-sm shadow-sm">UP</div>')
-rep('<h1 class="text-base font-bold text-slate-900 leading-tight">TriLingua</h1>', '<h1 id="app-title" class="text-base font-bold text-slate-900 leading-tight">Universidade Pessoal</h1>')
+# 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas e o botão Q continuam). Endereço, chaves e IDs não mudam.
+rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Quantum" />')
+rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Quantum</title>')
+rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm">')
+rep('<h1 class="text-base font-bold text-slate-900 leading-tight">TriLingua</h1>', '<h1 id="app-title" class="text-base font-bold text-slate-900 leading-tight">Quantum</h1>')
 rep("a.download = 'trilingua-backup-' + today() + '.json';", "a.download = 'idiomas-backup-' + today() + '.json';")
 
 # ---------------------------------------------------------------- progresso de idiomas: nova chave, copiada da antiga sem apagá-la

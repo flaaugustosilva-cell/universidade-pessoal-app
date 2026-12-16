@@ -1,7 +1,7 @@
 {
-  "name": "Universidade Pessoal",
-  "short_name": "Universidade",
-  "description": "Currículo progressivo, domínio, revisões e idiomas (inglês e mandarim).",
+  "name": "Quantum",
+  "short_name": "Quantum",
+  "description": "Quantum: Universidade Pessoal (currículo, domínio e revisões) e Idiomas (inglês, mandarim e Libras), com o Q para consultar as aulas.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

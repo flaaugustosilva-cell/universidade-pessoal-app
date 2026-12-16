@@ -24,7 +24,7 @@ App de estudo da Universidade Pessoal (antigo TriLingua). Duas áreas:
   palavra abre o sinal em vídeo no Spread the Sign, o estudante registra a descrição pelos parâmetros da Libras e
   pratica com autoavaliação (`app/libras.js`, dados em `up_libras_v1`).
 
-Segue os documentos de referência, versão proposta 1.0 de 09/12/2026:
+Segue os documentos de referência, versão 1.1 de 11/12/2026 (com o Protocolo de Estudo e Leitura Ativa, PELA):
 01 — Currículo Progressivo · 02 — Modelos e Metodologias (MAPII) · 03 — Guia de Funcionamento.
 
 O progresso fica salvo no aparelho de quem usa (localStorage); nada é enviado para este repositório.

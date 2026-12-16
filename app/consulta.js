@@ -28,7 +28,7 @@
       button{cursor:pointer;font-weight:600}
       button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0f937e}
       #abrir{position:fixed;bottom:calc(8px + max(0px,env(safe-area-inset-bottom) - 6px));right:max(10px,calc(50% - 328px));z-index:60;width:48px;height:48px;background:#473bb7;color:white;border:2px solid #e3e0ff;border-radius:50%;font:bold 23px Georgia;box-shadow:0 4px 14px #3b369629}
-      dialog{position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(410px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:20px;color:#193452;background:white;font:15px/1.45 system-ui;box-shadow:0 10px 48px #1234;overflow:auto}
+      dialog{position:fixed;inset:auto max(10px,calc(50% - 330px)) max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(410px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:20px;color:#193452;background:white;font:15px/1.45 system-ui;box-shadow:0 10px 48px #1234;overflow:auto}
       dialog::backdrop{background:#12213d50}
       header,form,nav,.linha{display:flex;align-items:center;gap:6px;padding:12px}
       header{background:#302d72;color:white;justify-content:space-between}

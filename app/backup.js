@@ -484,7 +484,7 @@
     if (/vazio|JSON válido|não contém um backup/.test(t)) return 'Este arquivo está danificado ou incompleto.';
     if (/integridade/.test(t)) return 'Este arquivo foi modificado depois de salvo, então não é seguro usá-lo.';
     if (/mais nova|mais novo|bancos/.test(t)) return 'Esta cópia foi feita numa versão mais nova do app. Recarregue a página para atualizar o app e tente de novo.';
-    if (/não reconhecido|não contém registros/.test(t)) return 'Este arquivo não é uma cópia do Universidade Pessoal.';
+    if (/não reconhecido|não contém registros/.test(t)) return 'Este arquivo não é uma cópia dos seus estudos.';
     if (/formato antigo do TriLingua/.test(t)) return 'Esta cópia é de uma versão muito antiga do TriLingua e não pode ser usada aqui.';
     return 'Este arquivo tem informações com problema e não pode ser usado.';
   }

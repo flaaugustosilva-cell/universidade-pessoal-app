@@ -1,8 +1,9 @@
 // Universidade Pessoal — estrutura oficial do currículo.
 // Gerado a partir do Documento 01 (Currículo Progressivo, versão proposta 1.0, 09/12/2026).
+// 16/12/2026: conferido com a versão 1.1 (11/12/2026): títulos e temas iguais; só mudaram a identificação e o ponto de retomada do M01.
 // Não editar à mão: títulos e temas vêm do documento. Conteúdo das aulas fica em dados/unidades/.
 window.UP_CURRICULO = {
- "documento": "01 — Currículo Progressivo, versão proposta 1.0, 09/12/2026",
+ "documento": "01 — Currículo Progressivo, versão 1.1, 11/12/2026",
  "modulos": [
   {
    "codigo": "M01",
@@ -51,7 +52,7 @@ window.UP_CURRICULO = {
     }
    ],
    "sintese": "Reconstruir e avaliar um argumento real, justificando a força das evidências.",
-   "retomada": "Ponto de retomada: Aula 001, etapas 1 e 2 concluídas; etapa 3 a seguir. A equivalência exata entre as etapas da aula e os códigos das unidades ainda não foi confirmada."
+   "retomada": "Ponto de retomada: M01.U01 e M01.U02 concluídas; M01.U03 em estudo, conforme registro do aplicativo confirmado em 10/12/2026. Conclusão registrada não equivale, por si só, à retenção demonstrada."
   },
   {
    "codigo": "M02",

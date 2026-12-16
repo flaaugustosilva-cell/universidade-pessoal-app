@@ -1,5 +1,31 @@
 # Histórico de mudanças
 
+## Interface mínima e conferência com os Documentos 01–03 v1.1 (16/12/2026)
+
+- Documentos de referência passam para a versão 1.1 (11/12/2026), com o Protocolo de Estudo e Leitura Ativa (PELA).
+  O currículo conferido com a 1.1 é idêntico (12 módulos, 114 unidades, 13 percursos); só mudaram a identificação
+  e o ponto de retomada do M01, que agora diz M01.U01–U02 concluídas e M01.U03 em estudo.
+- O botão Continuar do Caderno abre a unidade do ponto de retomada (`situacao.js`), sem código fixo na tela.
+- Cada aula tem "Como estudar esta aula" (PELA em 4 passos), recolhido por padrão.
+- Título "Universidade Pessoal" nas duas áreas; o selo de dias e XP repetido no topo de Idiomas saiu (continua na Trilha).
+- Biblioteca: "Adicionar material seu" fica recolhido; a cópia dos estudos fica só no Caderno.
+- Ícone novo do app (Q com órbita sobre um livro aberto, ilustração escolhida pelo estudante): `icon-192.png`, `icon-512.png`
+  e `icon-maskable-512.png` (arte a 80% do quadro, dentro da área segura do Android).
+- O app passa a se chamar **Quantum** (título, aba do navegador e nome na tela inicial); o ícone substitui o "UP" no topo.
+  As áreas Universidade e Idiomas e o botão Q continuam. Endereço, chaves do aparelho, IDs e formato da cópia não mudam.
+- Nenhum registro, chave do aparelho ou ID mudou. Testes novos: `testes/unidade/documentos.test.js` e mais conferências
+  em `testes/navegador/interface.test.js`.
+
+## Interface · Lição de idiomas em modo foco (15/12/2026)
+
+- Durante uma lição da Trilha só a lição fica na tela: a barra de baixo, o seletor Inglês | Mandarim | Libras e o botão Q
+  somem e voltam ao sair. Antes, tocar em outro idioma no meio da lição descartava a lição sem aviso.
+- O botão Verificar fica fixo embaixo; depois de responder, a tela rola até o Continuar (antes ficava escondido quando
+  "Como pronunciar" abria); cada questão nova começa do topo, com a barra de progresso à vista.
+- "Começar" não cobre mais a faixa da unidade. Botões de idioma, "Como pronunciar" e o ✕ da lição com 44 px de toque.
+- No computador, a janela do Q abre alinhada à coluna do app, e não na borda da tela.
+- Nenhum registro, chave do aparelho ou ID mudou. Teste novo em `testes/navegador/interface.test.js`.
+
 ## Fase 1 · PR 3 — Backup integral e restauração segura (11/12/2026)
 
 - Novo `app/backup.js`: um arquivo (`up-backup/1`) com Universidade, Idiomas (inglês e mandarim), Trilha, Libras,
