@@ -246,6 +246,14 @@ body {background:#eaeef6;color:#192039}
 
 #nm-titulo {scroll-margin-top:150px}
 .es-chip[data-es=exsub] {flex:1}
+
+/* Interface mínima (16/12/2026) */
+/* Dias seguidos e XP já aparecem na Trilha: o selo repetido no topo sai, e o título fica igual nas duas áreas. */
+#lang-controls {display:none!important}
+#up-adicionar>summary {font-weight:600;color:#293350}
+#up-adicionar[open] {display:flex;flex-direction:column;gap:10px}
+.up-pela>summary {color:#4338ca;font-weight:700}
+.up-pela b {color:#293350}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -508,9 +516,9 @@ body {background:#eaeef6;color:#192039}
   <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="dados/ids-legado.js?v=afddb28fa6"></script>
   <script src="app/backup.js?v=cbf157c997"></script>
-  <script src="dados/curriculo.js?v=4668b46d3d"></script>
-  <script src="dados/documentos.js?v=670a9ad025"></script>
-  <script src="dados/situacao.js?v=15309ce5db"></script>
+  <script src="dados/curriculo.js?v=8b484d06f0"></script>
+  <script src="dados/documentos.js?v=c89356377a"></script>
+  <script src="dados/situacao.js?v=3ba0d2c8de"></script>
   <script src="dados/complementos.js?v=a0ab77250f"></script>
   <script src="dados/caderno.js?v=dcefc78124"></script>
   <script src="dados/unidades/_registro.js?v=843c065572"></script>
@@ -2055,7 +2063,7 @@ body {background:#eaeef6;color:#192039}
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=82b328efe9"></script>
+  <script src="app/universidade.js?v=670715d68c"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta.js?v=35062177ef"></script>
 </body>

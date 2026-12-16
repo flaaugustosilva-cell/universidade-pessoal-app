@@ -39,8 +39,22 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     assert.equal(await p.inputValue('[data-es="procurar-obra"]'), 'metodo cientifico');
     await p.fill('[data-es="procurar-obra"]','zzzzinexistente');
     assert.equal(await p.locator('[data-obra]:visible').count(), 0);
+    assert.equal(await p.locator('[data-es="backup"]').count(), 0, 'a cópia dos estudos fica só no Caderno');
     await p.click('[data-es="novo-material"]');
     assert.equal(await p.evaluate(() => document.activeElement.id), 'nm-titulo');
+    // Mesmo título nas duas áreas; o selo de dias e XP repetido no topo não aparece
+    await p.click('#mode-switch [data-mode="idiomas"]');
+    assert.equal(await p.textContent('#app-title'), 'Universidade Pessoal');
+    assert.equal(await p.locator('#lang-controls').isVisible(), false);
+    await p.click('#mode-switch [data-mode="estudos"]');
+    assert.equal(await p.textContent('#app-title'), 'Universidade Pessoal');
+    // Caderno: a unidade em estudo vem do ponto de retomada; a aula traz o roteiro de estudo (PELA), recolhido
+    await p.click('[data-es-tab="caderno"]');
+    assert.match(await p.textContent('.up-hero .up-label'), /M01\.U03/);
+    await p.click('[data-es-tab="aulas"]');
+    const pela = p.locator('[data-aula-un]:visible .up-pela');
+    assert.equal(await pela.count(), 1);
+    assert.equal(await pela.evaluate(d => d.open), false);
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });

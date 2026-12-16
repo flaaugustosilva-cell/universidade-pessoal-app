@@ -107,3 +107,11 @@ body {background:#eaeef6;color:#192039}
 
 #nm-titulo {scroll-margin-top:150px}
 .es-chip[data-es=exsub] {flex:1}
+
+/* Interface mínima (16/12/2026) */
+/* Dias seguidos e XP já aparecem na Trilha: o selo repetido no topo sai, e o título fica igual nas duas áreas. */
+#lang-controls {display:none!important}
+#up-adicionar>summary {font-weight:600;color:#293350}
+#up-adicionar[open] {display:flex;flex-direction:column;gap:10px}
+.up-pela>summary {color:#4338ca;font-weight:700}
+.up-pela b {color:#293350}

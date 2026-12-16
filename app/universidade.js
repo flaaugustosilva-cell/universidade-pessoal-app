@@ -1,6 +1,6 @@
 // Universidade Pessoal — área Universidade (currículo, domínio, revisões, aulas, materiais).
 // Regras: Documento 01 (Currículo Progressivo), 02 (Modelos e Metodologias — MAPII) e 03 (Guia de Funcionamento),
-// versão proposta 1.0, 09/12/2026.
+// versão 1.1, 11/12/2026 (conferido em 16/12/2026).
 // - Domínio acadêmico em NA e D0–D5, registrado por objetivo, com data e evidência. Nunca inferido de XP,
 //   tempo ou quantidade/percentual de exercícios.
 // - XP pertence só à área Idiomas.
@@ -225,7 +225,7 @@
   function viewRetomada() {
     if (!SIT || !SIT.retomada) return '';
     const r = SIT.retomada;
-    const cod = 'M01.U03';
+    const cod = r.unidade || 'M01.U03';
     const doc = unidadeDoc(cod);
     if (!doc) return '';
     return `<section class="up-hero">
@@ -247,7 +247,7 @@
           <use href="#pin" x="341" y="109"/><use href="#pin" x="319" y="128"/><use href="#pin" x="356" y="119"/>
           <path d="M100 210q140-7 260-60v60Z"/></g>
       </svg>
-      <span class="up-label">Em estudo · Unidade 03</span>
+      <span class="up-label">Em estudo · ${esc(cod)}</span>
       <h2>${esc(doc.titulo)}</h2>
       <button data-es="abrir-un" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>
     </section>
@@ -640,6 +640,7 @@
       <div class="es-row es-between"><span class="es-tag">${esc(a.aula)} · ${esc(a.etapa)}</span><span class="es-muted">${esc(a.area)}</span></div>
       <h3 class="es-h3">${esc(a.titulo)}</h3>
       ${a.ideia ? `<p class="es-text"><b>Ideia central:</b> ${esc(a.ideia)}</p>` : ''}
+      ${viewComoEstudar()}
       ${a.pontos.length ? `<details class="es-details" open><summary>Aula em texto (${a.pontos.length} pontos)</summary><ol class="es-ol">${a.pontos.map(p => `<li>${esc(p)}</li>`).join('')}</ol></details>` : ''}
       ${a.mapa ? `<details class="es-details"><summary>Mapa da aula</summary><a href="${esc(a.mapa)}" target="_blank" rel="noopener"><img class="es-mapa" src="${esc(a.mapa)}" alt="Mapa conceitual: ${esc(a.titulo)}" loading="lazy"></a></details>` : ''}
       ${midia.length ? `<details class="es-details"><summary>Aulas em vídeo e áudio (${midia.length})</summary>
@@ -652,6 +653,13 @@
         ${ordenadas.map((a,i) => `<option value="${i}">${esc(a.unidade)} · ${esc(a.titulo)}</option>`).join('')}</select></div>
       ${aulas}`;
   }
+
+  // PELA (Documento 02, v1.1): estratégia de estudo de cada bloco. Recolhido por padrão, para não pesar na tela.
+  const viewComoEstudar = () => `<details class="es-details up-pela"><summary>Como estudar esta aula</summary><ol class="es-ol">
+      <li><b>Antes:</b> leia a ideia central e pense no que você já sabe sobre ela.</li>
+      <li><b>Durante:</b> um ponto por vez. Anote dúvidas; grife só depois de entender.</li>
+      <li><b>Depois:</b> feche a aula e explique com suas palavras, com um exemplo. Só então confira e corrija.</li>
+      <li><b>Aplicar:</b> use a ideia num caso novo. Em Exercícios, <i>Revisar</i> pede a resposta sem consultar.</li></ol></details>`;
 
   function mostrarAula(indice) {
     const cards = main.querySelectorAll('[data-aula-un]');
@@ -695,13 +703,12 @@
         ${chipsUn ? `<select class="es-input" data-es="matun" aria-label="Unidade">${chipsUn}</select>` : ''}</div>
         <p class="es-muted" role="status" id="up-resultados">${lista.length} materiais</p></div>
       ${itens}
-      <div class="es-card" id="up-adicionar"><h2 class="es-h2">Adicionar material seu</h2>
+      <details class="es-card es-details" id="up-adicionar"><summary>Adicionar material seu</summary>
         <input class="es-input" id="nm-titulo" placeholder="Título" aria-label="Título">
         <input class="es-input" id="nm-autor" placeholder="Autor ou canal" aria-label="Autor">
         <input class="es-input" id="nm-url" placeholder="Link (opcional)" inputmode="url" aria-label="Link">
         <select class="es-input" id="nm-tipo" aria-label="Tipo">${TIPOS.map(t => `<option>${t}</option>`).join('')}</select>
-        <button class="es-btn es-primary es-full" data-es="add-mat">Adicionar</button></div>
-      ${viewBackup()}`;
+        <button class="es-btn es-primary es-full" data-es="add-mat">Adicionar</button></details>`;
   }
   // Diretriz de simplicidade (docs/diretrizes.md): texto curto; detalhes técnicos ficam na janela de recuperação.
   const viewBackup = () => `<div class="es-card"><h2 class="es-h2">Cópia dos seus estudos</h2><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
@@ -757,7 +764,7 @@
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     show('lang-controls', !est); show('lang-row', !est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab')); show('lang-nav', !est); show('es-nav', est);
     const sub = document.getElementById('app-sub'); if (sub) sub.textContent = est ? 'Caderno · Exercícios · Aulas · Biblioteca' : 'EN · 中文 · Libras';
-    const tit = document.getElementById('app-title'); if (tit) tit.textContent = est ? 'Universidade Pessoal' : 'Universidade';
+    const tit = document.getElementById('app-title'); if (tit) tit.textContent = 'Universidade Pessoal';
     document.querySelectorAll('#mode-switch [data-mode]').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => { b.setAttribute('aria-current', b.dataset.esTab === S.tab ? 'page' : 'false'); b.className = b.dataset.esTab === S.tab ? NAV_ON : NAV_OFF; });
   }
@@ -800,7 +807,7 @@
     if (a === 'mod') { S.modAberto = S.modAberto === el.dataset.v ? '' : el.dataset.v; save(); render(); }
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
     else if (a === 'fechar-un') { S.unAberta = ''; save(); render(); window.scrollTo(0, 0); }
-    else if (a === 'novo-material') main.querySelector('#nm-titulo').focus();
+    else if (a === 'novo-material') { const box = main.querySelector('#up-adicionar'); if (box) box.open = true; main.querySelector('#nm-titulo').focus(); }
     else if (a === 'ir-aulas') {
       irPara('aulas');
       mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta));

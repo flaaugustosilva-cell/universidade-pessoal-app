@@ -1,5 +1,17 @@
 # Histórico de mudanças
 
+## Interface mínima e conferência com os Documentos 01–03 v1.1 (16/12/2026)
+
+- Documentos de referência passam para a versão 1.1 (11/12/2026), com o Protocolo de Estudo e Leitura Ativa (PELA).
+  O currículo conferido com a 1.1 é idêntico (12 módulos, 114 unidades, 13 percursos); só mudaram a identificação
+  e o ponto de retomada do M01, que agora diz M01.U01–U02 concluídas e M01.U03 em estudo.
+- O botão Continuar do Caderno abre a unidade do ponto de retomada (`situacao.js`), sem código fixo na tela.
+- Cada aula tem "Como estudar esta aula" (PELA em 4 passos), recolhido por padrão.
+- Título "Universidade Pessoal" nas duas áreas; o selo de dias e XP repetido no topo de Idiomas saiu (continua na Trilha).
+- Biblioteca: "Adicionar material seu" fica recolhido; a cópia dos estudos fica só no Caderno.
+- Nenhum registro, chave do aparelho ou ID mudou. Testes novos: `testes/unidade/documentos.test.js` e mais conferências
+  em `testes/navegador/interface.test.js`.
+
 ## Interface · Lição de idiomas em modo foco (15/12/2026)
 
 - Durante uma lição da Trilha só a lição fica na tela: a barra de baixo, o seletor Inglês | Mandarim | Libras e o botão Q
