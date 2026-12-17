@@ -1,5 +1,16 @@
 # Histórico de mudanças
 
+## Caderno · Plano do dia (estudo diário, 17/12/2026)
+
+- No topo do Caderno: **Continuar meus estudos** (cerca de 3 h, o ciclo diário do Guia) ou **Tenho menos tempo
+  hoje** (1 h: revisão 10, aula 20, aplicação 15, idiomas 10, síntese 5). Cada bloco tem um botão que leva ao lugar
+  certo: a revisão de unidade devida (ou os cartões), a aula em estudo, Praticar, Atividades, Idiomas.
+- Marque cada bloco como feito. A **síntese** (o que aprendi, dúvidas, próxima atividade) fica num diário no próprio
+  aparelho e entra na cópia de segurança. No fim aparecem os avanços do dia (revisões e avaliações registradas hoje).
+- O plano vale só para o dia: no dia seguinte recomeça do zero, sem atraso acumulado.
+- **Lembrete de cópia:** se a última cópia tem 7 dias ou mais (ou nunca foi feita), aparece "Salvar cópia agora".
+- Nada é enviado; nenhum registro existente muda (testes em `testes/navegador/plano-dia.test.js`).
+
 ## Botão Q · Contexto da aula aberta (Q2.0, 16/12/2026)
 
 - Ao abrir o Q aparece, discreto, "Você está em: Aulas › M01.U03 · Lógica e argumentação › Bloco 1" (ou Caderno,

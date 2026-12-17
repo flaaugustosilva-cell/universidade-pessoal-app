@@ -254,6 +254,14 @@ body {background:#eaeef6;color:#192039}
 #up-adicionar[open] {display:flex;flex-direction:column;gap:10px}
 .up-pela>summary {color:#4338ca;font-weight:700}
 .up-pela b {color:#293350}
+/* Plano do dia (17/12/2026) */
+.up-hoje .es-row {flex-wrap:wrap;gap:8px}
+.up-bloco {display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px}
+.up-bloco small {display:block;font-size:12px;color:#596782;margin-top:2px}
+.up-check {width:30px;height:30px;min-width:30px;border:2px solid #8f88c9;border-radius:50%;background:#fff;color:#fff;font-weight:700;line-height:1}
+.up-feito .up-check {background:#4f46a5;border-color:#4f46a5}
+.up-feito b {text-decoration:line-through;color:#767e99}
+.up-copia {margin-top:10px;font-size:14px}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -2063,7 +2071,7 @@ body {background:#eaeef6;color:#192039}
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=cc4636cf05"></script>
+  <script src="app/universidade.js?v=2f7a7c4926"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta.js?v=f622bac6cf"></script>
 </body>
