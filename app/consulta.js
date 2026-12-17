@@ -3,19 +3,27 @@
 // - "IA" (Q1, opcional): conversa com IA generativa pela ponte privada do estudante (Cloudflare -> Groq).
 //   Só funciona depois de configurada neste aparelho. Cada envio mostra antes o que vai sair; nada do
 //   progresso, das respostas ou das anotações vai junto. A conversa fica só na memória da página.
-// A configuração da ponte (endereço + código do aparelho) fica na chave "quantum_ponte_v1", de propósito FORA
-// das chaves "up_*": ela não é registro de estudo, não entra em backup nem em cópias, e pode ser apagada aqui.
+// A configuração da ponte fica de propósito FORA das chaves "up_*": não é registro de estudo, não entra em backup
+// nem em cópias, e pode ser apagada aqui. Q1.1: o aparelho se identifica por um par de chaves ECDSA P-256 cuja parte
+// privada é NÃO EXPORTÁVEL e fica no IndexedDB ("quantum_ponte"/"aparelho"); nem este app nem outro site do mesmo
+// endereço (ex.: TriLingua) consegue copiá-la para fora do aparelho. Atenção: um script do mesmo endereço ainda
+// consegue USÁ-LA enquanto estiver aberto aqui (gastando a cota); isolamento total exigiria outro endereço. No localStorage ("quantum_ponte_v2") ficam só o endereço da ponte e a
+// chave pública, que não são segredo. Cada pedido vai assinado (método, caminho, hora e SHA-256 do corpo).
 (() => {
   'use strict';
   const aulas = (window.UP_UNIDADES_LISTA || []).filter(u => u && !u.obsoleto).flatMap(u =>
-    (u.etapas || []).filter(e => e && !e.obsoleto && e.ideia && e.pontos?.length && e.perguntas?.length)
+    (u.etapas || []).map((e, i) => e && ({...e, idEtapa: u.codigo + ':' + (e.id || 'e' + (i + 1))}))
+      .filter(e => e && !e.obsoleto && e.ideia && e.pontos?.length && e.perguntas?.length)
       .map(e => ({...e, codigo:u.codigo, pontos:e.pontos.filter(p => p && !p.obsoleto),
         perguntas:e.perguntas.filter(q => q && !q.obsoleto)})))
     .filter(e => e.pontos.length && e.perguntas.length);
   if (!aulas.length || document.getElementById('up-q')) return;
 
-  const CHAVE_PONTE = 'quantum_ponte_v1';
-  const LIM = { historico: 10, texto: 2000, total: 11000, trecho: 3000 };
+  const CHAVE_PONTE = 'quantum_ponte_v2';
+  // A versão 1 guardava um código que funcionava como senha; ela é apagada e o aparelho precisa ser configurado de novo.
+  try { localStorage.removeItem('quantum_ponte_v1'); } catch (e) {}
+  // total 7000 (era 11000): a ponte aceita até 8000, para caber no limite por minuto do plano gratuito da Groq.
+  const LIM = { historico: 10, texto: 2000, total: 7000, trecho: 3000 };
 
   const host = document.createElement('div');
   host.id = 'up-q';
@@ -38,6 +46,7 @@
       #modos button{flex:1;padding:6px}
       #modos button[aria-pressed="true"]{background:#302d72;color:white}
       select{margin:12px;width:calc(100% - 24px);font-size:16px}
+      #onde{margin:8px 12px 0;font-size:13px;color:#4a5878}
       #log{height:clamp(112px,30dvh,300px);overflow:auto;background:#f1f5fb;padding:12px;overscroll-behavior:contain}
       p{padding:11px;margin:0 0 8px;border-radius:14px;background:white;overflow-wrap:anywhere;white-space:pre-line}
       .eu{margin-left:26px;background:#d6f6ed}
@@ -62,6 +71,7 @@
         <button id="modoAulas" aria-pressed="true">Minhas aulas</button>
         <button id="modoIA" aria-pressed="false">IA online</button>
       </div>
+      <p id="onde" role="note" hidden></p>
       <select id="aula" aria-label="Escolher aula"></select>
       <div id="cfg" class="caixa" hidden>
         <p><b>Ligar a IA neste aparelho</b></p>
@@ -70,6 +80,8 @@
         <div id="cfgPronto" hidden>
           <p>Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
           <p><code id="cfgImpressao"></code></p>
+          <div class="linha"><button id="cfgCopiar">Copiar impressão</button><button id="cfgTestar">Testar a ponte</button></div>
+          <p id="cfgEstado" role="status"></p>
         </div>
         <div class="linha"><button id="cfgDesligar" hidden>Desligar a IA neste aparelho</button></div>
       </div>
@@ -138,7 +150,7 @@
   function lerPonte() {
     try {
       const v = JSON.parse(localStorage.getItem(CHAVE_PONTE) || 'null');
-      return v && typeof v.url === 'string' && v.url === urlValida(v.url) && /^qp1_[A-Za-z0-9_-]{43}$/.test(v.token || '') ? v : null;
+      return v && typeof v.url === 'string' && v.url === urlValida(v.url) && /^[A-Za-z0-9_-]{87}$/.test(v.publica || '') ? v : null;
     } catch (e) { return null; }
   }
   function urlValida(texto) {
@@ -147,20 +159,56 @@
       return u.protocol === 'https:' && !u.username && !u.password && u.pathname === '/' && !u.search && !u.hash ? u.origin : null;
     } catch (e) { return null; }
   }
-  function novoToken() {
-    const b = crypto.getRandomValues(new Uint8Array(32));
-    return 'qp1_' + btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const b64url = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const deB64url = t => Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4 - t.length % 4) % 4)), c => c.charCodeAt(0));
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+  const sha256 = async dados => hex(await crypto.subtle.digest('SHA-256', typeof dados === 'string' ? new TextEncoder().encode(dados) : dados));
+  async function impressao(p) { return sha256(deB64url(p.publica)); }
+  // IndexedDB: guarda o objeto CryptoKey (não exportável) sem nunca transformá-lo em texto.
+  function banco() {
+    return new Promise((ok, falha) => {
+      const r = indexedDB.open('quantum_ponte', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('aparelho');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => falha(r.error);
+    });
   }
-  async function impressao(token) {
-    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
-    return [...h].map(x => x.toString(16).padStart(2,'0')).join('');
+  async function operar(modoTx, fazer) {
+    const db = await banco();
+    try {
+      return await new Promise((ok, falha) => {
+        const tx = db.transaction('aparelho', modoTx);
+        const r = fazer(tx.objectStore('aparelho'));
+        tx.oncomplete = () => ok(r && r.result);
+        tx.onerror = tx.onabort = () => falha(tx.error);
+      });
+    } finally { db.close(); }
+  }
+  async function novoAparelho() {
+    const par = await crypto.subtle.generateKey({ name:'ECDSA', namedCurve:'P-256' }, false, ['sign']);
+    const publica = b64url(await crypto.subtle.exportKey('raw', par.publicKey));
+    await operar('readwrite', loja => loja.put({ publica, privada: par.privateKey }, 'atual'));
+    return publica;
+  }
+  async function apagarAparelho() {
+    try { await operar('readwrite', loja => loja.delete('atual')); } catch (e) {}
+  }
+  async function assinar(p, metodo, caminho, corpo) {
+    const guardada = await operar('readonly', loja => loja.get('atual'));
+    if (!guardada || guardada.publica !== p.publica || !(guardada.privada instanceof CryptoKey)) throw new Error('sem_chave');
+    const segundos = Math.floor(Date.now() / 1000);
+    const nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
+    const texto = 'qp2\n' + metodo + '\n' + caminho + '\n' + segundos + '\n' + nonce + '\n' + await sha256(corpo);
+    const sig = await crypto.subtle.sign({ name:'ECDSA', hash:'SHA-256' }, guardada.privada, new TextEncoder().encode(texto));
+    return 'QP2 ' + p.publica + '.' + segundos + '.' + nonce + '.' + b64url(sig);
   }
   async function mostrarConfig() {
     const p = lerPonte();
     get('#cfg').hidden = false;
+    get('#cfgEstado').textContent = '';
     get('#cfgDesligar').hidden = !p;
     get('#cfgPronto').hidden = !p;
-    if (p) { get('#cfgUrl').value = p.url; get('#cfgImpressao').textContent = await impressao(p.token); }
+    if (p) { get('#cfgUrl').value = p.url; get('#cfgImpressao').textContent = await impressao(p); }
   }
   function ajustarModo(novo) {
     if (novo !== modo) reiniciar();
@@ -206,7 +254,7 @@
   }
   let destino = lerPonte();
   function mesmaPonte(a,b) {
-    return a === b || !!(a && b && a.url === b.url && a.token === b.token);
+    return a === b || !!(a && b && a.url === b.url && a.publica === b.publica);
   }
   function interromper() {
     if (emCurso) emCurso.abort();
@@ -255,8 +303,11 @@
     const controle = emCurso = new AbortController();
     get('#parar').hidden = false; get('#buscar').disabled = true;
     try {
+      const corpoTexto = JSON.stringify(pedido);
+      const autorizacao = await assinar(ponte, 'POST', '/v1/conversa', corpoTexto);
+      if (controle !== emCurso) return;
       const r = await fetch(ponte.url + '/v1/conversa', { method:'POST', signal: controle.signal, redirect:'error', credentials:'omit', cache:'no-store',
-        headers: { 'content-type':'application/json', authorization: 'Bearer ' + ponte.token }, body: JSON.stringify(pedido) });
+        headers: { 'content-type':'application/json', authorization: autorizacao }, body: corpoTexto });
       let corpo = {};
       try { corpo = await r.json(); } catch (e) {}
       if (controle !== emCurso || !mesmaPonte(ponte, lerPonte())) return;
@@ -264,18 +315,39 @@
         mostrar(corpo.resposta, 'ia');
         historico = pedido.mensagens.concat([{ papel:'quantum', texto: corpo.resposta.slice(0, LIM.texto) }]);
       } else {
-        mostrar((typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,200) : 'A IA não respondeu agora.') + ' A consulta às aulas continua funcionando.', 'aviso');
+        const msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,200) : 'A IA não respondeu agora.';
+        mostrar(/consulta às aulas continua/.test(msg) ? msg : msg + ' A consulta às aulas continua funcionando.', 'aviso');
       }
     } catch (e) {
-      if (controle === emCurso) mostrar('Não consegui falar com a ponte. A consulta às aulas continua funcionando.', 'aviso');
+      if (controle !== emCurso) return;
+      if (e && e.message === 'sem_chave') mostrar('A chave deste aparelho sumiu (dados do site apagados?). Configure a IA de novo em ⚙.', 'aviso');
+      else mostrar('Não consegui falar com a ponte. A consulta às aulas continua funcionando.', 'aviso');
     } finally {
       if (controle === emCurso) interromper();
     }
   }
 
   // ------------------------------------------------------------------ eventos
+  // Q2.0: onde o estudante está (só leitura local, nada é enviado nem gravado). Sem contexto, nada muda.
+  function lerContexto() {
+    let c = null;
+    try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
+    const onde = get('#onde');
+    if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
+    const partes = [c.area];
+    if (c.unidade) partes.push(c.unidade + (c.titulo ? ' · ' + c.titulo : ''));
+    if (c.etapa) partes.push(c.etapa);
+    if (c.atividade) partes.push(c.atividade);
+    onde.textContent = 'Você está em: ' + partes.join(' › ');
+    onde.hidden = false;
+    // Pré-seleciona a aula aberta (só muda o seletor do Q; a prévia continua mostrando o que sairia).
+    let i = c.etapaId ? aulas.findIndex(a => a.idEtapa === c.etapaId) : -1;
+    if (i < 0 && c.unidade) { const k = aulas.map(a => a.codigo).lastIndexOf(c.unidade); i = k; }
+    if (i >= 0 && i !== escolha.selectedIndex && !historico.length) { escolha.selectedIndex = i; pista = pergunta = 0; }
+  }
   get('#abrir').onclick = () => {
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
+    lerContexto();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
@@ -290,15 +362,62 @@
     const url = urlValida(get('#cfgUrl').value);
     if (!url) return mostrar('Endereço inválido: use o endereço https da sua ponte, sem nada depois.','aviso');
     const atualP = lerPonte();
-    const token = atualP && atualP.url === url ? atualP.token : novoToken();
-    localStorage.setItem(CHAVE_PONTE, JSON.stringify({ url, token }));
+    let publica = atualP && atualP.url === url ? atualP.publica : null;
+    try {
+      if (publica) {
+        const guardada = await operar('readonly', loja => loja.get('atual'));
+        if (!guardada || guardada.publica !== publica) publica = null;
+      }
+      if (!publica) publica = await novoAparelho();
+    } catch (e) {
+      return mostrar('Este navegador não permitiu criar a chave do aparelho (modo anônimo?). A consulta às aulas continua funcionando.', 'aviso');
+    }
+    localStorage.setItem(CHAVE_PONTE, JSON.stringify({ url, publica }));
     reiniciar();
     await mostrarConfig();
     get('#iaOpcoes').hidden = modo !== 'ia';
     mostrar('Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
   };
-  get('#cfgDesligar').onclick = () => {
+  get('#cfgCopiar').onclick = async () => {
+    const t = get('#cfgImpressao').textContent;
+    try { await navigator.clipboard.writeText(t); get('#cfgEstado').textContent = 'Impressão copiada.'; }
+    catch (e) { get('#cfgEstado').textContent = 'Não consegui copiar: toque e segure a impressão para copiar.'; }
+  };
+  // Q1.1: diagnóstico. Só vai o código do aparelho (como em toda pergunta); nenhuma pergunta, aula ou dado de estudo.
+  const FALTA = {
+    chave: 'Falta a chave da Groq na ponte: cadastre-a como segredo (Secret) no painel da Cloudflare, com o nome indicado no guia.',
+    aparelho: 'A ponte ainda não reconhece este aparelho: cole a impressão acima na variável TOKENS_SHA256 e salve (pode levar alguns segundos).',
+    ligar: 'Falta ligar: crie a variável PONTE_LIGADA com o valor sim.',
+    hora: 'O relógio deste aparelho está diferente da hora certa. Ative data e hora automáticas e teste de novo.',
+  };
+  get('#cfgTestar').onclick = async () => {
+    const p = lerPonte(), saida = get('#cfgEstado'), botao = get('#cfgTestar');
+    if (!p || botao.disabled) return;
+    if (!navigator.onLine) { saida.textContent = 'Sem internet agora.'; return; }
+    saida.textContent = 'Testando…';
+    botao.disabled = true;
+    try {
+      const r = await fetch(p.url + '/v1/estado', { method:'GET', redirect:'error', credentials:'omit', cache:'no-store',
+        headers: { authorization: await assinar(p, 'GET', '/v1/estado', '') }, signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+      const e = await r.json().catch(() => ({}));
+      if (!mesmaPonte(p, lerPonte())) { saida.textContent = ''; return; }  // desligada ou trocada durante o teste
+      if (!r.ok || e.versao !== 'qp/1') saida.textContent = 'A ponte respondeu de um jeito inesperado. Confira o endereço e se o código colado é o mais novo.';
+      else if (e.falta && FALTA[e.falta]) saida.textContent = FALTA[e.falta];
+      else {
+        const g = e.cota_groq && Number(e.cota_groq.pedidos_dia);
+        saida.textContent = 'Tudo pronto. Limite da ponte: ' + (Number(e.limite_diario) || '?') + ' perguntas por dia neste aparelho.'
+          + (g ? ' Cota informada pela Groq: ' + g + ' por dia' + (Number.isFinite(Number(e.cota_groq.restantes)) && e.cota_groq.restantes !== null ? ', restam ' + Number(e.cota_groq.restantes) : '') + '.' : ' A cota da Groq aparece depois da primeira pergunta.')
+          + ' Já pode perguntar.';
+      }
+    } catch (err) {
+      if (!mesmaPonte(p, lerPonte())) return;
+      saida.textContent = err && err.message === 'sem_chave' ? 'A chave deste aparelho sumiu. Toque em "Desligar a IA neste aparelho" e configure de novo.'
+        : 'Não consegui falar com a ponte. Confira o endereço (https://….workers.dev) e a internet.';
+    } finally { botao.disabled = false; }
+  };
+  get('#cfgDesligar').onclick = async () => {
     localStorage.removeItem(CHAVE_PONTE);
+    await apagarAparelho();
     reiniciar();
     mostrar('A IA foi desligada neste aparelho. Para cortar também na ponte, tire a impressão da variável TOKENS_SHA256.');
     ajustarModo('aulas');

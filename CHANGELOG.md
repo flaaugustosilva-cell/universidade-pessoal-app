@@ -1,5 +1,23 @@
 # Histórico de mudanças
 
+## Botão Q · Contexto da aula aberta (Q2.0, 16/12/2026)
+
+- Ao abrir o Q aparece, discreto, "Você está em: Aulas › M01.U03 · Lógica e argumentação › Bloco 1" (ou Caderno,
+  Exercícios, Biblioteca). A aula aberta já vem escolhida no seletor do Q.
+- Só leitura no próprio aparelho: nada é enviado, nada é gravado, nenhuma permissão nova. Respostas, anotações,
+  domínio, revisões e XP não fazem parte do contexto. Testes novos em `testes/navegador/contexto.test.js`.
+
+## Botão Q · Preparar a IA online (Q1.1, 16/12/2026)
+
+- Em "IA online" → ⚙: **Copiar impressão** e **Testar a ponte**. O teste diz em português qual passo da
+  configuração falta e não envia pergunta, aula nem dado de estudo.
+- O aparelho passa a se identificar por uma chave criada no próprio navegador que **não pode ser copiada** (nem por
+  outro site do mesmo endereço). O código antigo da IA, se existir, é apagado: quem já tinha configurado precisa
+  configurar de novo e trocar a impressão na ponte.
+- A conversa enviada fica menor (até 7 mil caracteres) para caber no limite gratuito do provedor.
+- A IA continua desligada até a ponte ser configurada e ligada pelo estudante. Prévia antes de cada envio, Parar,
+  resposta como texto puro, consulta offline e cópia dos estudos: tudo igual. Nenhum registro, chave `up_*` ou ID mudou.
+
 ## Interface mínima e conferência com os Documentos 01–03 v1.1 (16/12/2026)
 
 - Documentos de referência passam para a versão 1.1 (11/12/2026), com o Protocolo de Estudo e Leitura Ativa (PELA).

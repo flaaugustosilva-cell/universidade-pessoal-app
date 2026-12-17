@@ -636,7 +636,7 @@
     const ordenadas = D.aulas.slice().reverse();
     const aulas = ordenadas.map(a => {
       const midia = D.materiais.filter(m => m.tipo === 'Vídeo' && (m.etapas || []).includes(a.id));
-      return `<div class="es-card" data-aula-un="${esc(a.unidade)}">
+      return `<div class="es-card" data-aula-un="${esc(a.unidade)}" data-aula-id="${esc(a.id)}">
       <div class="es-row es-between"><span class="es-tag">${esc(a.aula)} · ${esc(a.etapa)}</span><span class="es-muted">${esc(a.area)}</span></div>
       <h3 class="es-h3">${esc(a.titulo)}</h3>
       ${a.ideia ? `<p class="es-text"><b>Ideia central:</b> ${esc(a.ideia)}</p>` : ''}
@@ -787,6 +787,32 @@
     else { if (S.tab === 'exercicios' && S.exSub === 'revisar') buildQueue(); render(); }
     window.scrollTo(0, 0);
   }
+  // Q2.0 (16/12/2026): contexto acadêmico para o botão Q. SÓ LEITURA: devolve uma cópia nova a cada chamada, não
+  // grava nada, não usa rede e não expõe respostas, anotações, domínio, revisões ou XP. Quem decide o que sai do
+  // aparelho continua sendo a prévia do Q.
+  const AREAS = { caderno: 'Caderno', exercicios: 'Exercícios', aulas: 'Aulas', materiais: 'Biblioteca' };
+  const ATIVIDADES = { praticar: 'Praticar', revisar: 'Revisar (sem consultar)', atividades: 'Atividades' };
+  function contextoAtual() {
+    if (S.mode !== 'estudos') return { area: 'Idiomas', unidade: null, titulo: null, etapaId: null, etapa: null, atividade: null };
+    let etapaId = null, unidade = null, atividade = null;
+    if (S.tab === 'aulas') {
+      const card = main && main.querySelector('[data-aula-id]:not([hidden])');
+      etapaId = card ? card.dataset.aulaId : null;
+    } else if (S.tab === 'exercicios') {
+      atividade = ATIVIDADES[S.exSub] || null;
+      if (S.exSub === 'praticar' && P && P.itens[P.i]) etapaId = P.itens[P.i].e;
+      else if (S.exSub === 'revisar' && current) etapaId = current.aulaId || null;
+    } else if (S.tab === 'caderno') unidade = S.unAberta || null;
+    else if (S.tab === 'materiais') unidade = S.matUn || null;
+    const et = etapaId ? etapaById(etapaId) : null;
+    if (et) unidade = et.unidade;
+    if (unidade && !unidadeDoc(unidade) && !unidadeConteudo(unidade)) unidade = null;
+    const doc = unidade ? unidadeDoc(unidade) : null;
+    return { area: AREAS[S.tab] || 'Caderno', unidade, titulo: doc ? doc.titulo : null,
+      etapaId: et ? et.id : null, etapa: et ? et.etapa : null, atividade };
+  }
+  Object.defineProperty(window, 'UPContexto', { value: Object.freeze({ atual: () => Object.freeze(contextoAtual()) }), writable: false, configurable: false });
+
   function irPara(tab, sub) { if (tab === 'revisar' || tab === 'praticar') { sub = tab; tab = 'exercicios'; } S.tab = tab; if (sub) S.exSub = sub; save(); praticaLivre = false; if (tab === 'exercicios' && S.exSub === 'revisar') buildQueue(); render(); window.scrollTo(0, 0); }
 
   // ---------------------------------------------------------------- eventos
