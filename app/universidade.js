@@ -62,6 +62,18 @@
     ['Integração e idiomas', 20, 'Conectar áreas e praticar inglês e mandarim.'],
     ['Síntese e metacognição', 15, 'Explicar o aprendido, registrar erros e próximos passos.']
   ];
+  // Plano do dia (Plano de Continuidade v1.1): "Continuar meus estudos" usa o ciclo de 3 h acima;
+  // "Tenho menos tempo hoje" usa o dia de 1 hora. Cada bloco leva a um lugar do app. O plano vale só
+  // para o dia: o que não foi feito não vira dívida no dia seguinte.
+  const PLANO_DIA = {
+    '3h': CICLO_DIARIO.map(([n, m, d], i) => [n, m, d, ['revisar', 'aula', 'praticar', 'atividades', 'idiomas', 'sintese'][i]]),
+    '1h': [['Revisão', 10, 'Recordar sem consultar e corrigir lacunas.', 'revisar'],
+      ['Aula', 20, 'Continuar a unidade em estudo.', 'aula'],
+      ['Aplicação', 15, 'Resolver uma questão nova e explicar o raciocínio.', 'praticar'],
+      ['Idiomas', 10, 'Inglês e mandarim: uma lição curta.', 'idiomas'],
+      ['Síntese', 5, 'Avanços, dúvidas e próxima atividade.', 'sintese']]
+  };
+  const DIAS_SEM_COPIA = 7;
   const SEMANA = ['Revisão, avaliação e planejamento breve', 'Fundamentos e conhecimentos novos', 'Consolidação e prática', 'Aprofundamento conceitual',
     'Investigação e análise de fontes', 'Aplicação e resolução de problemas', 'Integração interdisciplinar e produção']; // índice = getDay()
   const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -106,7 +118,8 @@
 
   // ---------------------------------------------------------------- estado (com migração da versão de teste)
   const S = { mode: 'estudos', tab: 'caderno', exSub: 'praticar', filtro: 'all', srs: {}, newByDay: { date: '', n: 0 }, mat: {}, meusMateriais: [], matFiltro: 'all',
-    pratica: {}, mapas: {}, vertentes: {}, vozVariada: false, un: {}, unAberta: '', modAberto: 'M01', contrib: {} };
+    pratica: {}, mapas: {}, vertentes: {}, vozVariada: false, un: {}, unAberta: '', modAberto: 'M01', contrib: {},
+    hoje: { data: '', modo: '', feitos: [] }, diario: {}, ultimaCopia: '' };
   // Leitura protegida (app/nucleo.js): registro ilegível não é sobrescrito; vai para quarentena com aviso.
   const N = window.UPNucleo;
   let brutoLido = null; // texto exato lido do aparelho, para a cópia antes de qualquer migração
@@ -148,6 +161,10 @@
   if (!['praticar', 'revisar', 'atividades'].includes(S.exSub)) S.exSub = 'praticar';
   if (!TABS.includes(S.tab)) S.tab = 'caderno';
   if (S.mode !== 'idiomas') S.mode = 'estudos';
+  // 17/12/2026: plano do dia, diário de sínteses e data da última cópia (campos novos; registros antigos ganham o padrão).
+  if (!S.hoje || typeof S.hoje !== 'object' || !Array.isArray(S.hoje.feitos)) S.hoje = { data: '', modo: '', feitos: [] };
+  if (!S.diario || typeof S.diario !== 'object' || Array.isArray(S.diario)) S.diario = {};
+  if (typeof S.ultimaCopia !== 'string') S.ultimaCopia = '';
   // save() devolve true só quando gravou; mensagens de sucesso dependem disso (toastSalvo).
   let ultimaGravacaoOk = true;
   const save = () => (ultimaGravacaoOk = N.gravar(KEY, S));
@@ -566,7 +583,8 @@
     const futuras = linhas.filter((_, i) => !CAD.unidades[mod.unidades[i].codigo]);
     const autores = (CAD.autores || []).filter(a => (a.un || []).some(c => c.startsWith(mod.codigo + '.')));
     const termos = D.glossario.map(g => `<li class="es-term" data-busca="${esc((g.t + ' ' + g.d).toLowerCase())}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${esc(etapaLabel(g.e))}</small></li>`).join('');
-    return `${viewRetomada()}
+    return `${viewPlanoHoje()}
+      ${viewRetomada()}
       <section class="es-card up-module">
         <span class="up-label">Módulo ${esc(mod.codigo.slice(1))}</span>
         <h2>${esc(mod.titulo || cm.titulo || '')}</h2>
@@ -711,6 +729,53 @@
         <button class="es-btn es-primary es-full" data-es="add-mat">Adicionar</button></details>`;
   }
   // Diretriz de simplicidade (docs/diretrizes.md): texto curto; detalhes técnicos ficam na janela de recuperação.
+
+  // ---------------------------------------------------------------- PLANO DO DIA (estudo diário)
+  const unidadeDoDia = () => (S.unAberta && unidadeDoc(S.unAberta)) ? S.unAberta : ((SIT && SIT.retomada && SIT.retomada.unidade) || 'M01.U03');
+  const cartoesDevidos = () => { const agora = Date.now(); return Object.values(S.srs || {}).filter(x => x && x.due <= agora).length; };
+  const diasDesde = iso => { if (!validIso(iso)) return null; const [y, m, d] = iso.split('-').map(Number), [y2, m2, d2] = today().split('-').map(Number);
+    return Math.round((new Date(y2, m2 - 1, d2) - new Date(y, m - 1, d)) / 86400000); };
+  function avisoCopia() {
+    const n = diasDesde(S.ultimaCopia);
+    if (n !== null && n < DIAS_SEM_COPIA) return '';
+    return `<p class="es-text up-copia">${n === null ? 'Você ainda não salvou uma cópia dos seus estudos neste aparelho.' : `Sua última cópia foi há ${n} dias.`}
+      <button class="es-link" data-es="backup">Salvar cópia agora</button></p>`;
+  }
+  function avancosDoDia() {
+    const d = today(); let rev = 0, aval = 0;
+    Object.values(S.un).forEach(r => { rev += (r.revisoes || []).filter(v => v.data === d).length;
+      Object.values(r.aval || {}).forEach(h => { aval += h.filter(a => a.data === d).length; }); });
+    const itens = [];
+    if (rev) itens.push(`${rev} revisão${rev > 1 ? 'ões' : ''} de unidade registrada${rev > 1 ? 's' : ''}`);
+    if (aval) itens.push(`${aval} avaliação${aval > 1 ? 'ões' : ''} com evidência`);
+    if (S.diario[d]) itens.push('síntese do dia salva');
+    return itens;
+  }
+  function viewPlanoHoje() {
+    const h = S.hoje, ativo = h && h.data === today() && PLANO_DIA[h.modo];
+    if (!ativo) return `<section class="es-card up-hoje"><h2 class="es-h2">Hoje</h2>
+      <div class="es-row"><button class="es-btn es-primary" data-es="hoje-modo" data-v="3h">Continuar meus estudos</button>
+        <button class="es-btn es-ghost" data-es="hoje-modo" data-v="1h">Tenho menos tempo hoje</button></div>
+      <p class="es-muted">Cerca de 3 horas, ou 1 hora. Os tempos são referência, não obrigação.</p>${avisoCopia()}</section>`;
+    const blocos = PLANO_DIA[h.modo], feitos = new Set(h.feitos), cod = unidadeDoDia();
+    const devU = revisoesDevidas().length, devC = cartoesDevidos();
+    const detalhe = { revisar: devU ? `${devU} revisão${devU > 1 ? 'ões' : ''} de unidade devida${devU > 1 ? 's' : ''}.` : devC ? `${devC} cartão${devC > 1 ? 'ões' : ''} para revisar.` : 'Nada vencido: recorde a última aula sem consultar.',
+      aula: `${cod}${unidadeDoc(cod) ? ' · ' + unidadeDoc(cod).titulo : ''}` };
+    const rotulo = { revisar: devU ? 'Abrir a revisão' : 'Revisar', aula: 'Abrir a aula', praticar: 'Praticar', atividades: 'Atividades', idiomas: 'Abrir Idiomas', sintese: '' };
+    const linhas = blocos.map(([n, m, d, tipo], i) => `<div class="es-mrow up-bloco${feitos.has(i) ? ' up-feito' : ''}">
+        <button class="up-check" data-es="hoje-feito" data-v="${i}" aria-pressed="${feitos.has(i)}" aria-label="${esc(n)}: ${feitos.has(i) ? 'feito' : 'marcar como feito'}">${feitos.has(i) ? '✓' : ''}</button>
+        <div><b>${esc(n)}</b> <span class="es-muted">${m} min</span><small>${esc(detalhe[tipo] || d)}</small></div>
+        ${rotulo[tipo] ? `<button class="es-btn es-ghost es-sm" data-es="hoje-ir" data-v="${tipo}">${rotulo[tipo]}</button>` : ''}</div>`).join('');
+    const tudo = blocos.every((_, i) => feitos.has(i)), av = avancosDoDia();
+    return `<section class="es-card up-hoje"><div class="es-row es-between"><h2 class="es-h2">Hoje · ${h.modo === '1h' ? '1 hora' : 'cerca de 3 horas'}</h2>
+        <button class="es-link" data-es="hoje-modo" data-v="${h.modo === '1h' ? '3h' : '1h'}">${h.modo === '1h' ? 'Tenho mais tempo' : 'Tenho menos tempo'}</button></div>
+      <div class="es-mini">${linhas}</div>
+      <label class="es-muted" for="hj-sintese">Síntese: o que aprendi, dúvidas e próxima atividade</label>
+      <textarea class="es-input" id="hj-sintese" rows="3">${esc(S.diario[today()] || '')}</textarea>
+      <div class="es-row"><button class="es-btn es-ghost es-sm" data-es="hoje-sintese">Salvar síntese</button></div>
+      ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
+      ${avisoCopia()}</section>`;
+  }
   const viewBackup = () => `<div class="es-card"><h2 class="es-h2">Cópia dos seus estudos</h2><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
     <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p></div>`;
@@ -895,7 +960,28 @@
     }
     else if (a === 'del-mat') { if (confirm('Excluir este material?')) { S.meusMateriais = S.meusMateriais.filter(m => m.id !== id); delete S.mat[id]; save(); render(); } }
     // Backup integral e restauração segura: app/backup.js (validação, prévia, substituir × mesclar, cópia prévia e reversão).
-    else if (a === 'backup') window.UPBackup.exportar().then(() => toast('Arquivo da cópia gerado. Confira se ele está nos seus downloads.'), () => toast('Não deu para salvar a cópia neste aparelho.'));
+    else if (a === 'backup') window.UPBackup.exportar().then(() => { S.ultimaCopia = today(); save(); if (S.tab === 'caderno') render(); toast('Arquivo da cópia gerado. Confira se ele está nos seus downloads.'); }, () => toast('Não deu para salvar a cópia neste aparelho.'));
+    else if (a === 'hoje-modo') {
+      const mesmoDia = S.hoje && S.hoje.data === today();
+      S.hoje = { data: today(), modo: el.dataset.v === '1h' ? '1h' : '3h', feitos: [] };
+      save(); render(); if (mesmoDia) toast('Plano trocado; as marcas de hoje recomeçaram.');
+    }
+    else if (a === 'hoje-feito') {
+      const i = +el.dataset.v, f = new Set(S.hoje.feitos || []);
+      f.has(i) ? f.delete(i) : f.add(i); S.hoje.feitos = [...f].sort((x, y) => x - y); save(); render();
+    }
+    else if (a === 'hoje-sintese') {
+      const t = (document.getElementById('hj-sintese') || {}).value || '';
+      if (t.trim()) S.diario[today()] = t.trim(); else delete S.diario[today()];
+      save(); render(); toastSalvo(t.trim() ? 'Síntese salva no seu diário.' : 'Síntese apagada.');
+    }
+    else if (a === 'hoje-ir') {
+      const tipo = el.dataset.v, dev = revisoesDevidas();
+      if (tipo === 'revisar') { if (dev.length) { S.unAberta = dev[0].cod; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); } else irPara('exercicios', 'revisar'); }
+      else if (tipo === 'aula') { S.unAberta = unidadeDoDia(); irPara('aulas'); mostrarAula([...main.querySelectorAll('[data-aula-un]')].findIndex(card => card.dataset.aulaUn === S.unAberta)); }
+      else if (tipo === 'praticar' || tipo === 'atividades') irPara('exercicios', tipo);
+      else if (tipo === 'idiomas') setMode('idiomas');
+    }
     else if (a === 'restaurar') window.UPBackup.escolherArquivo();
   });
   main.addEventListener('change', e => {
