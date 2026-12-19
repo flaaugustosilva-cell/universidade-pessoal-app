@@ -74,14 +74,20 @@
       <p id="onde" role="note" hidden></p>
       <select id="aula" aria-label="Escolher aula"></select>
       <div id="cfg" class="caixa" hidden>
-        <p><b>Ligar a IA neste aparelho</b></p>
-        <p>Cole o endereço da sua ponte (ele aparece no painel da Cloudflare). Nada é enviado agora.</p>
-        <div class="linha"><input id="cfgUrl" aria-label="Endereço da ponte" placeholder="https://….workers.dev" inputmode="url" autocomplete="off"><button id="cfgSalvar">Gerar código</button></div>
+        <p id="cfgAtiva" hidden><b>IA ativa neste aparelho.</b> A ponte reconheceu este aparelho no último teste.</p>
+        <div id="cfgTecnico">
+          <p><b>Ligar a IA neste aparelho</b></p>
+          <p>Cole o endereço da sua ponte (ele aparece no painel da Cloudflare). Nada é enviado agora.</p>
+          <div class="linha"><input id="cfgUrl" aria-label="Endereço da ponte" placeholder="https://….workers.dev" inputmode="url" autocomplete="off"><button id="cfgSalvar">Gerar código</button></div>
+          <div id="cfgImp" hidden>
+            <p id="cfgInstrucao">Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
+            <p id="cfgAutorizado" hidden>Este aparelho foi reconhecido pela ponte no último teste. A impressão abaixo só serve para revogar depois.</p>
+            <p><code id="cfgImpressao"></code></p>
+            <div class="linha"><button id="cfgCopiar">Copiar impressão</button></div>
+          </div>
+        </div>
         <div id="cfgPronto" hidden>
-          <p id="cfgInstrucao">Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
-          <p id="cfgAutorizado" hidden>Este aparelho foi reconhecido pela ponte no último teste. A impressão abaixo só serve para revogar depois.</p>
-          <p><code id="cfgImpressao"></code></p>
-          <div class="linha"><button id="cfgCopiar">Copiar impressão</button><button id="cfgTestar">Testar a ponte</button></div>
+          <div class="linha"><button id="cfgTestar">Testar a ponte</button><button id="cfgVer" hidden aria-expanded="false">Detalhes técnicos</button></div>
           <p id="cfgEstado" role="status"></p>
         </div>
         <div class="linha"><button id="cfgDesligar" hidden>Desligar a IA neste aparelho</button></div>
@@ -92,6 +98,7 @@
           <option value="intermediario" selected>Já sei o básico</option>
           <option value="avancado">Tenho boa base</option>
         </select>
+        <button id="explicar">Explicar esta aula</button>
         <button id="trecho" hidden>Explicar o trecho selecionado</button>
         <button id="nova">Nova conversa</button>
         <button id="ajustes" aria-label="Configurar a IA">⚙</button>
@@ -111,7 +118,7 @@
   escolha.selectedIndex = aulas.length - 1;
   const atual = () => aulas[escolha.selectedIndex];
   let pista = 0, pergunta = 0;
-  let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null;
+  let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null, emAvaliacao = false;
 
   // Q1.2: a IA escreve em Markdown simples (**negrito**, listas, títulos). Aqui ele vira formatação SEM HTML:
   // só nós de texto e os elementos strong/em/code criados pelo próprio app. Nada da resposta vira tag ou atributo.
@@ -231,9 +238,19 @@
     get('#cfgEstado').textContent = '';
     get('#cfgDesligar').hidden = !p;
     get('#cfgPronto').hidden = !p;
-    get('#cfgInstrucao').hidden = !!(p && p.autorizado);
-    get('#cfgAutorizado').hidden = !(p && p.autorizado);
+    get('#cfgImp').hidden = !p;
+    simplificar(!!(p && p.autorizado));
     if (p) { get('#cfgUrl').value = p.url; get('#cfgImpressao').textContent = await impressao(p); }
+  }
+  // Q2.1: depois da ativação, o painel mostra só "IA ativa", testar e desligar; endereço e impressão ficam em
+  // "Detalhes técnicos" (para trocar de ponte ou revogar). Antes da ativação, mostra tudo.
+  function simplificar(ativa) {
+    get('#cfgAtiva').hidden = !ativa;
+    get('#cfgTecnico').hidden = ativa;
+    get('#cfgVer').hidden = !ativa;
+    get('#cfgVer').setAttribute('aria-expanded', 'false');
+    get('#cfgInstrucao').hidden = ativa;
+    get('#cfgAutorizado').hidden = !ativa;
   }
   // Q1.2: depois de um teste completo, o aparelho fica marcado como autorizado (só para a tela; a ponte é quem decide).
   function marcarAutorizado(p, sim) {
@@ -253,6 +270,7 @@
     const configurada = !!lerPonte();
     get('#iaOpcoes').hidden = !(ia && configurada);
     get('#trecho').hidden = !(ia && configurada && selecao);
+    get('#explicar').hidden = !(ia && configurada);
     if (ia && !configurada) mostrarConfig(); else get('#cfg').hidden = true;
     get('#previa').hidden = true;
     envioPendente = null;
@@ -260,17 +278,29 @@
   function trechoDaAula(a) {
     return (a.ideia + '\n' + a.pontos.join('\n')).slice(0, LIM.trecho);
   }
-  function montarPedido(texto, trechoEscolhido) {
+  // Q2.1: títulos das unidades que vêm ANTES da aula atual no currículo (conteúdo público do curso, nunca progresso).
+  function anterioresDe(codigo) {
+    const vistos = new Map();
+    for (const a of aulas) if (a.codigo < codigo && !vistos.has(a.codigo)) vistos.set(a.codigo, String(a.titulo || '').slice(0, 200));
+    return [...vistos].filter(([, t]) => t.trim()).sort((x, y) => x[0].localeCompare(y[0])).slice(-6).map(([c, t]) => ({ codigo: c, titulo: t }));
+  }
+  function montarPedido(texto, trechoEscolhido, intencao) {
     const a = atual();
-    const mensagens = historico.concat([{papel:'estudante', texto:texto.slice(0, LIM.texto)}]);
+    const todas = historico.concat([{papel:'estudante', texto:texto.slice(0, LIM.texto)}]);
+    const mensagens = todas.slice();
     while (mensagens.length > LIM.historico || mensagens.reduce((n,m) => n + m.texto.length, 0) > LIM.total) mensagens.shift();
     while (mensagens.length && mensagens[0].papel !== 'estudante') mensagens.shift();
-    return {
-      versao: 'qp/1', mensagens,
-      contexto: { aula: { codigo: a.codigo, titulo: String(a.titulo || '').slice(0, 200) },
-        trecho: (trechoEscolhido || trechoDaAula(a)).slice(0, LIM.trecho), nivel: get('#nivel').value },
-    };
+    const contexto = { aula: { codigo: a.codigo, titulo: String(a.titulo || '').slice(0, 200) },
+      trecho: (trechoEscolhido || trechoDaAula(a)).slice(0, LIM.trecho), nivel: get('#nivel').value };
+    if (a.nome && String(a.nome).trim()) contexto.etapa = String(a.nome).slice(0, 200);
+    const anteriores = anterioresDe(a.codigo);
+    if (anteriores.length) contexto.anteriores = anteriores;
+    const pedido = { versao: 'qp/2', intencao: intencao || (trechoEscolhido ? 'trecho' : 'duvida'), modo: 'aprendizagem', mensagens, contexto };
+    // Corte explícito (plano Q2, princípio 4): o app não resume; diz quantas mensagens antigas ficam de fora.
+    Object.defineProperty(pedido, 'cortadas', { value: todas.length - mensagens.length, enumerable: false });
+    return pedido;
   }
+  const NOMES_NIVEL = { iniciante: 'Estou começando', intermediario: 'Já sei o básico', avancado: 'Tenho boa base' };
   function descrever(pedido, deSelecao) {
     const ultima = pedido.mensagens.at(-1).texto;
     const anteriores = pedido.mensagens.length - 1;
@@ -281,6 +311,11 @@
           + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
+      + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
+      + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
+      + '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n'
+      + (pedido.contexto.anteriores ? '• os títulos das aulas anteriores do currículo (conteúdo do curso): '
+          + pedido.contexto.anteriores.map(x => x.codigo).join(', ') + '\n' : '')
       + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';
   }
   let destino = lerPonte();
@@ -306,12 +341,14 @@
   window.addEventListener('storage', e => {
     if (e.key === CHAVE_PONTE || e.key === null) { reiniciar(); ajustarModo('aulas'); }
   });
-  function prepararIA(texto, trechoEscolhido) {
+  function prepararIA(texto, trechoEscolhido, intencao) {
+    // MAPII: em "Revisar (sem consultar)" a IA fica pausada para a resposta valer como evidência independente.
+    if (emAvaliacao) { mostrar(texto,'eu'); return mostrar('Durante "Revisar (sem consultar)", a IA fica pausada: responda primeiro, sem consulta. Depois de registrar, a IA pode ajudar a entender.','aviso'); }
     if (!navigator.onLine) { mostrar(texto,'eu'); mostrar('Sem internet agora: respondi pela consulta às aulas.','aviso'); return responderLocal(texto,false); }
     if (emCurso || modo !== 'ia') return;
     if (!mesmaPonte(destino, lerPonte())) reiniciar();
     if (!destino) return ajustarModo('aulas');
-    const pedido = montarPedido(texto, trechoEscolhido);
+    const pedido = montarPedido(texto, trechoEscolhido, intencao);
     envioPendente = { pedido, texto, ponte: destino };
     if (semPrevia && !trechoEscolhido) return enviarIA();
     get('#previaTexto').textContent = destino.url + '\n' + descrever(pedido, !!trechoEscolhido);
@@ -347,8 +384,10 @@
         marcarAutorizado(ponte, true);
         historico = pedido.mensagens.concat([{ papel:'quantum', texto: corpo.resposta.slice(0, LIM.texto) }]);
       } else {
-        const msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,240) : 'A IA não respondeu agora.';
+        let msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,240) : 'A IA não respondeu agora.';
         if (corpo.erro === 'nao_autorizado') marcarAutorizado(ponte, false);
+        if (corpo.erro === 'pedido_invalido' && /^Versão do pedido desconhecida/.test(msg))
+          msg = 'A ponte está com o código antigo: no painel da Cloudflare, cole o worker.js novo e clique em Deploy.';
         mostrar(/consulta às aulas continua/.test(msg) ? msg : msg + ' A consulta às aulas continua funcionando.', 'aviso');
       }
     } catch (e) {
@@ -366,6 +405,7 @@
     let c = null;
     try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
     const onde = get('#onde');
+    emAvaliacao = !!(c && (c.avaliacao === true || c.atividade === 'Revisar (sem consultar)'));
     if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
     const partes = [c.area];
     if (c.unidade) partes.push(c.unidade + (c.titulo ? ' · ' + c.titulo : ''));
@@ -410,6 +450,7 @@
     reiniciar();
     await mostrarConfig();
     get('#iaOpcoes').hidden = modo !== 'ia';
+    get('#explicar').hidden = modo !== 'ia';
     mostrar(jaAutorizado ? 'Mesmo endereço e mesmo código deste aparelho: nada mudou. Toque em "Testar a ponte" para conferir.'
       : 'Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
   };
@@ -437,7 +478,7 @@
       const e = await r.json().catch(() => ({}));
       if (!mesmaPonte(p, lerPonte())) { saida.textContent = ''; return; }  // desligada ou trocada durante o teste
       if (!r.ok || e.versao !== 'qp/1') saida.textContent = 'A ponte respondeu de um jeito inesperado. Confira o endereço e se o código colado é o mais novo.';
-      else if (e.falta && FALTA[e.falta]) { saida.textContent = FALTA[e.falta]; if (e.falta === 'aparelho') { marcarAutorizado(p, false); get('#cfgInstrucao').hidden = false; get('#cfgAutorizado').hidden = true; } }
+      else if (e.falta && FALTA[e.falta]) { saida.textContent = FALTA[e.falta]; if (e.falta === 'aparelho') { marcarAutorizado(p, false); simplificar(false); } }
       else {
         // Q1.2: a ponte está configurada; agora confere a ligação real com a Groq (lista de modelos, sem gerar texto).
         saida.textContent = 'Ponte pronta. Conferindo a Groq…';
@@ -453,8 +494,8 @@
             + 'A primeira pergunta confirma a IA. Limite da ponte: ' + (Number(e.limite_diario) || '?') + ' perguntas por dia neste aparelho.'
             + (g ? ' Cota informada pela Groq: ' + g + ' por dia.' : '');
           marcarAutorizado(p, true);
-          get('#cfgInstrucao').hidden = true; get('#cfgAutorizado').hidden = false;
-          setTimeout(() => { if (mesmaPonte(p, lerPonte())) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
+          simplificar(true);
+          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
         } else if (d.groq !== 'falha') {
           saida.textContent = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'A ponte não conseguiu fazer o teste agora.';
         } else {
@@ -478,7 +519,13 @@
     ajustarModo('aulas');
   };
   get('#nova').onclick = () => { reiniciar(); mostrar('Nova conversa: a IA não lembra das mensagens anteriores.'); };
-  get('#trecho').onclick = () => prepararIA('Explique este trecho de forma clara.', selecao);
+  get('#trecho').onclick = () => prepararIA('Explique este trecho de forma clara.', selecao, 'trecho');
+  get('#explicar').onclick = () => prepararIA('Explique a ideia central desta aula.', null, 'explicar');
+  get('#cfgVer').onclick = () => {
+    const abrir = get('#cfgTecnico').hidden;
+    get('#cfgTecnico').hidden = !abrir;
+    get('#cfgVer').setAttribute('aria-expanded', String(abrir));
+  };
   get('#enviar').onclick = () => enviarIA();
   get('#cancelar').onclick = () => { envioPendente = null; get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
   get('#parar').onclick = () => { interromper(); mostrar('Parei de esperar. A IA pode ter recebido a pergunta.', 'aviso'); };

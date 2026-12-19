@@ -1,0 +1,65 @@
+// MODELO PREENCHIDO de percurso (exemplo para M01.U02). NÃO é conteúdo aprovado: copie para Mxx.Uyy.js, troque os textos
+// pelo que saiu da curadoria e rode `python3 fonte/build_app.py`. O build recusa dado faltando ou inválido.
+// Regras completas: dados/percursos/LEIA-ME.md. O bloco entre os marcadores precisa ser JSON (aspas duplas, sem comentários).
+(window.UP_PERCURSOS = window.UP_PERCURSOS || []).push(
+/* PERCURSO-INICIO */
+{
+  "codigo": "M01.U02",
+  "versao": 1,
+  "estado": "piloto",
+  "atualizado": "2026-12-19",
+  "fonte": "Exemplo do modelo: troque pela fonte real (documento e data)",
+  "aviso": "Exemplo do modelo. Substitua antes de usar.",
+  "pergunta": "O que distingue conhecer de apenas acreditar?",
+  "metaDominio": "D3",
+  "objetivos": [
+    { "id": "o1", "texto": "Explicar a definição tradicional de conhecimento e suas três condições.", "meta": "D3" },
+    { "id": "o2", "texto": "Aplicar um caso de Gettier para testar a definição.", "meta": "D3" }
+  ],
+  "passos": [
+    {
+      "id": "u02-diagnostico", "camada": "principal", "tipo": "registro", "icone": "?",
+      "titulo": "Diagnóstico: saber ou acreditar",
+      "objetivo": "Registrar o que você já pensa antes da aula.",
+      "objetivos": ["o1"], "duracao": 5,
+      "instrucao": "Sem consultar: dê um exemplo de algo que você sabe e de algo em que só acredita. O que muda entre os dois?",
+      "recurso": "Nenhum.",
+      "ferramenta": "Campo abaixo.",
+      "evidencia": "Resposta original guardada; domínio continua NA.",
+      "campos": [{ "id": "exemplos", "rotulo": "Meus exemplos e a diferença" }]
+    },
+    {
+      "id": "u02-fontes", "camada": "principal", "tipo": "fontes", "icone": "📚",
+      "titulo": "Materiais selecionados",
+      "objetivo": "Ler a fonte primária curta e registrar o que mudou.",
+      "objetivos": ["o1", "o2"], "duracao": 30,
+      "instrucao": "Antes de ler, preveja a objeção de Gettier. Depois leia e registre o que a fonte acrescentou.",
+      "recurso": "Itens aprovados da Biblioteca.",
+      "ferramenta": "Roteiro antes/durante/depois.",
+      "evidencia": "Previsão e registro guardados; status de cada material.",
+      "campos": [{ "id": "previsao", "rotulo": "Antes: o que pode falhar na definição?" }, { "id": "acrescentou", "rotulo": "Depois: o que a fonte acrescentou" }],
+      "materiais": [
+        { "ref": "m-gettier-pt", "funcao": "Fonte primária curta (tradução preferida).", "paginas": "a indicar na curadoria", "extensao": "Auditoria: metadados e primeira frase do resumo (V1).",
+          "roteiro": { "antes": "Escreva as três condições da definição tradicional.", "durante": "Marque onde cada caso mostra crença verdadeira justificada sem conhecimento.", "depois": "Sem olhar, conte um dos casos com suas palavras." } },
+        { "titulo": "Exemplo de material fora do catálogo", "autoria": "Autoria verificada", "tipo": "Áudio", "link": "https://exemplo.invalid/", "minutos": "20", "acesso": "Acesso livre",
+          "verificacao": "V0", "extensao": "Ainda não consultado", "funcao": "Mostra os campos obrigatórios de um material novo.",
+          "roteiro": { "antes": "Pergunta prévia.", "durante": "O que anotar.", "depois": "O que explicar sem consultar." } },
+        { "pendente": true, "funcao": "Lacuna: conhecimento prático (saber-como), nível introdutório.", "tipos": ["Artigo", "Vídeo", "Áudio"] }
+      ]
+    },
+    {
+      "id": "u02-avaliacao", "camada": "principal", "tipo": "avaliacao", "icone": "✓",
+      "titulo": "Pronto, estudei: resumo e devolutiva",
+      "objetivo": "Levar o resumo à conversa de avaliação e registrar a devolutiva.",
+      "objetivos": ["o1", "o2"], "duracao": 5,
+      "instrucao": "Copie o resumo, volte ao ChatGPT com \"Pronto, estudei\" e registre a devolutiva.",
+      "recurso": "Resumo gerado dos seus registros.",
+      "ferramenta": "Copiar resumo para avaliação.",
+      "evidencia": "Devolutiva registrada com data."
+    }
+  ],
+  "aprofundamento": [],
+  "recuperacao": []
+}
+/* PERCURSO-FIM */
+);

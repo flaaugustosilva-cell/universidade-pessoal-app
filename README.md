@@ -55,6 +55,8 @@ Só códigos do currículo: `Mxx.Uyy` (ex.: M01.U03). O conteúdo antes chamado 
 | `app/nucleo.js` | Gravação protegida dos dados do estudante (quarentena de registro ilegível, aviso de falha de gravação) |
 | `app/migracoes.js`, `dados/ids-legado.js`, `dados/ids-publicados.json` | IDs permanentes: migração do progresso antigo e registro de IDs publicados (o build recusa ID removido) |
 | `app/universidade.js` | Área Universidade |
+| `app/percurso.js`, `dados/percursos/` | Trilha da Universidade: percurso por unidade, Laboratório, acompanhamento e resumo para avaliação (Etapa 03; ver `docs/etapa03-trilha.md`) |
+| `app/materiais.js`, `dados/materiais-decisoes.js` | Biblioteca organizada pelas decisões aprovadas por ID (Próximas, Arquivo reversível) |
 | `app/trilha.js`, `fonte/trilha.css` | Trilha de lições de idiomas |
 | `app/pronuncia.js`, `dados/pronuncia.js` | Guia de pronúncia |
 | `app/libras.js` | Libras |
