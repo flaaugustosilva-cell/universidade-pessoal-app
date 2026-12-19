@@ -29,7 +29,7 @@
   const PREFIXO_PRE = 'up_pre_restauracao:';
   // Preferências de tela: na mescla, fica a do aparelho, sem registrar conflito.
   const PREFERENCIAS = {
-    up_universidade_v1: ['mode', 'tab', 'exSub', 'filtro', 'matFiltro', 'matUn', 'unAberta', 'modAberto', 'newByDay', 'vozVariada'],
+    up_universidade_v1: ['mode', 'tab', 'exSub', 'filtro', 'matFiltro', 'matUn', 'unAberta', 'modAberto', 'newByDay', 'vozVariada', 'pcUn', 'pcPasso'],
     up_idiomas_v2: ['targetLang', 'audioEngine', 'voiceRate', 'activeLessonId', 'newByDay', 'savedAt'],
     up_trilha_v1: ['dia', 'meta'], up_libras_v1: ['ativo'], up_recomendacoes_v1: ['filtro']
   };
@@ -66,7 +66,8 @@
       ['avaliações de domínio', soma(v.un, u => soma(u && u.aval, h => Array.isArray(h) ? h.length : 0))],
       ['revisões feitas', soma(v.un, u => Array.isArray(u && u.revisoes) ? u.revisoes.length : 0)],
       ['contribuições', soma(v.contrib, l => Array.isArray(l) ? l.length : 0)], ['ligações em mapas', soma(v.mapas, l => Array.isArray(l) ? l.length : 0)],
-      ['materiais próprios', n(v.meusMateriais)], ['conflitos de IDs guardados', n(v.srsConflitos)]];
+      ['materiais próprios', n(v.meusMateriais)], ['conflitos de IDs guardados', n(v.srsConflitos)],
+      ['respostas da trilha', soma(v.percurso, r => n(r && r.respostas))], ['respostas do piloto (separadas)', soma(v.percursoPiloto, r => n(r && r.respostas))]];
     if (chave === 'up_idiomas_v2') return [['XP (prática de idiomas)', Number(v.xp) || 0], ['cartões de revisão', n(v.srs)], ['palavras adicionadas', n(v.customWords)]];
     if (chave === 'up_trilha_v1') return [['lições feitas em inglês', n(v.en && v.en.feitas)], ['lições feitas em mandarim', n(v.zh && v.zh.feitas)]];
     if (chave === 'up_libras_v1') return [['sinais com registro', n(v.sinais)]];
@@ -90,6 +91,15 @@
       objDe(v.mapas, 'mapas', (k, l) => { if (!Array.isArray(l)) e.push('mapa ' + k + ' deveria ser uma lista'); });
       objDe(v.mat, 'mat'); objDe(v.pratica, 'pratica'); objDe(v.srsConflitos, 'srsConflitos');
       lista(v.meusMateriais, 'meusMateriais'); lista(v.migracoes, 'migracoes');
+      // Etapa 03: trilha da Universidade (respostas originais, correções, ajudas, devolutivas, transferência).
+      objDe(v.percurso, 'percurso', (k, r) => { if (!ehObj(r)) { e.push('trilha ' + k + ' inválida'); return; }
+        objDe(r.passos, 'etapas de ' + k); objDe(r.respostas, 'respostas de ' + k); objDe(r.escolhas, 'escolhas de ' + k); if (r.aval !== undefined) objDe(r.aval, 'avaliações de ' + k);
+        ['ajudas', 'devolutivas', 'transferencia'].forEach(c => lista(r[c], c + ' de ' + k)); });
+      objDe(v.percursoPiloto, 'percursoPiloto', (k, r) => { if (!/^M\d\d\.U\d\d@v\d+$/.test(k)) e.push('piloto ' + k + ': nome inválido'); if (!ehObj(r)) { e.push('piloto ' + k + ' inválido'); return; }
+        objDe(r.passos, 'etapas do piloto ' + k); objDe(r.respostas, 'respostas do piloto ' + k); objDe(r.aval, 'avaliações do piloto ' + k);
+        ['ajudas', 'devolutivas', 'transferencia', 'revisoes'].forEach(c => lista(r[c], c + ' do piloto ' + k)); });
+      if (v.trilhaAtiva !== undefined && !(typeof v.trilhaAtiva === 'string' && /^M\d\d\.U\d\d$/.test(v.trilhaAtiva))) e.push('trilhaAtiva inválida');
+      objDe(v.bibRestaurados, 'bibRestaurados');
     } else if (chave === 'up_idiomas_v2') {
       if (v.version !== undefined && v.version !== 2) e.push(v.version > 2 ? 'versão ' + v.version + ' é mais nova que este app' : 'versão ' + v.version + ' do TriLingua não é aceita aqui');
       objDe(v.srs, 'srs', (k, x) => { if (!ehObj(x)) e.push('cartão ' + k + ' inválido'); else if ('level' in x && !('ef' in x)) e.push('cartão ' + k + ' no formato antigo do TriLingua'); });

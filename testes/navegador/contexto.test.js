@@ -41,7 +41,7 @@ test('Q2.0: M01.U03 — Lógica e argumentação aberta em Aulas aparece no Q e 
     assert.match(aula, /^M01\.U03/);
     const c = await p.evaluate(() => window.UPContexto.atual());
     assert.equal(c.area, 'Aulas'); assert.equal(c.unidade, 'M01.U03'); assert.match(c.etapaId, /^M01\.U03:/);
-    assert.deepEqual(Object.keys(c).sort(), ['area', 'atividade', 'etapa', 'etapaId', 'titulo', 'unidade']);
+    assert.deepEqual(Object.keys(c).sort(), ['area', 'atividade', 'avaliacao', 'etapa', 'etapaId', 'titulo', 'unidade']);
     assert.equal(await tudo(p), antes, 'abrir o Q e ler o contexto não mudou nenhum registro');
     assert.deepEqual(externos, []);
   } finally { await nav?.close(); await srv.fechar(); }

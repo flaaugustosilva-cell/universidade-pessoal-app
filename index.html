@@ -262,6 +262,65 @@ body {background:#eaeef6;color:#192039}
 .up-feito .up-check {background:#4f46a5;border-color:#4f46a5}
 .up-feito b {text-decoration:line-through;color:#767e99}
 .up-copia {margin-top:10px;font-size:14px}
+
+    /* ---- Etapa 03: trilha da Universidade, Laboratório e Biblioteca organizada ---- */
+    .pc-banner { background: linear-gradient(135deg, #303471, #796ed1); }
+    .pc-no { font-size: 24px; }
+    .pc-topo .pc-continuar { min-height: 52px; font-size: 1rem; margin-top: .5rem; }
+    .pc-aviso { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 10px; color: #7c2d12; }
+    .pc-semia { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 8px 10px; color: #115e59; }
+    .pc-instr { font-weight: 600; }
+    .pc-ficha { display: grid; gap: 6px; margin: 6px 0; }
+    .pc-ficha div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; font-size: .86rem; }
+    .pc-ficha dt { color: #64748b; font-weight: 700; } .pc-ficha dd { margin: 0; color: #1e293b; }
+    @media (max-width: 420px) { .pc-ficha div { grid-template-columns: 1fr; gap: 0; } }
+    .pc-campo { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid #eef2f7; }
+    .pc-campo:last-child { border-bottom: 0; }
+    .pc-rot { font-size: .92rem; color: #1e293b; }
+    .pc-orig { display: flex; flex-direction: column; gap: 2px; background: #f8fafc; border-left: 4px solid #6366f1; border-radius: 8px; padding: 8px 10px; }
+    .pc-orig small { color: #64748b; font-size: .78rem; font-weight: 700; } .pc-orig span { white-space: pre-wrap; }
+    .pc-class { display: flex; flex-direction: column; gap: 12px; }
+    .pc-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-item .es-btn { min-height: 44px; }
+    .pc-certa { border-color: #0d9488 !important; background: #f0fdfa !important; color: #115e59 !important; }
+    .pc-errada { border-color: #e11d48 !important; background: #fff1f2 !important; color: #9f1239 !important; }
+    .pc-mats { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+    .pc-mat { display: flex; flex-direction: column; gap: 4px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+    .pc-mat small { color: #64748b; } .pc-pend { background: #f8fafc; border-style: dashed; }
+    .pc-mat .es-btn { min-height: 44px; }
+    .pc-roteiro { margin: 4px 0; }
+    .pc-bloco { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid #eef2f7; }
+    .pc-bloco:first-child { border-top: 0; }
+    .pc-resumo { font-family: ui-monospace, monospace; font-size: .8rem; }
+    .pc-acoes { margin: 8px 0 20px; } .pc-acoes .es-btn { min-height: 48px; flex: 1; }
+    .pc-camada { display: flex; flex-direction: column; gap: 6px; }
+    .pc-camada > b { font-size: .85rem; color: #475569; }
+    .pc-rec .es-urow { border-color: #fdba74; background: #fff7ed; }
+    .pc-iv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pc-acomp .es-details, .pc-lab .es-urow { margin-top: 6px; }
+    .pc-pendencias { margin: 4px 0; }
+    .up-grupo { font-size: .9rem; font-weight: 800; color: #334155; margin: 14px 4px 4px; }
+    #es-nav .es-nav-btn span { font-size: 11px; }
+
+/* Etapa 03 (ajustes de 19/12): posição ≠ concluídas; estados das etapas; aviso sem cobrir o conteúdo */
+.pc-posicao{margin:.4rem 0 .2rem;font-size:1rem}
+.pc-legenda{display:flex;gap:.4rem;flex-wrap:wrap}
+.pc-est{display:inline-block;font-size:.7rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;border:1px solid transparent;line-height:1.4}
+.pc-est-concluida{background:#dcfce7;color:#14532d;border-color:#86efac}
+.pc-est-disponivel{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.pc-est-pendente{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.es-badge.pc-disp{background:#dbeafe;color:#1e3a8a}
+.es-badge.pc-pend-b{background:#f1f5f9;color:#475569}
+.tl-no.pc-pendente:not(.feita){opacity:.75}
+.tl-barra .pc-conc{white-space:nowrap;font-size:.75rem;color:#475569;margin-left:.5rem}
+.dark .pc-est-pendente,.dark .es-badge.pc-pend-b{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.dark .pc-est-disponivel,.dark .es-badge.pc-disp{background:#1e3a8a;color:#dbeafe}
+.dark .pc-est-concluida{background:#14532d;color:#dcfce7}
+.pc-rec-video{font-size:.8rem}
+/* No modo Universidade o aviso ocupa, por 2 s, a faixa da barra de navegação: não cobre nenhum conteúdo da tela.
+   Toques passam através dele (pointer-events: none), então a navegação continua funcionando. */
+body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:calc(3.75rem + env(safe-area-inset-bottom,0px));
+  padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -494,7 +553,8 @@ body {background:#eaeef6;color:#192039}
     </nav>
 
     <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
-      <div class="grid grid-cols-4 gap-1">
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
         <button type="button" data-es-tab="caderno" class="es-nav-btn"><i data-lucide="notebook-pen" class="w-5 h-5 mb-0.5"></i><span>Caderno</span></button>
         <button type="button" data-es-tab="exercicios" class="es-nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Exercícios</span></button>
         <button type="button" data-es-tab="aulas" class="es-nav-btn"><i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i><span>Aulas</span></button>
@@ -523,7 +583,7 @@ body {background:#eaeef6;color:#192039}
   <script src="app/nucleo.js?v=3449f0b3db"></script>
   <script src="app/migracoes.js?v=07a3bd7c68"></script>
   <script src="dados/ids-legado.js?v=afddb28fa6"></script>
-  <script src="app/backup.js?v=9a367d70ee"></script>
+  <script src="app/backup.js?v=aabcca1572"></script>
   <script src="dados/curriculo.js?v=8b484d06f0"></script>
   <script src="dados/documentos.js?v=c89356377a"></script>
   <script src="dados/situacao.js?v=3ba0d2c8de"></script>
@@ -533,6 +593,8 @@ body {background:#eaeef6;color:#192039}
   <script src="dados/unidades/M01.U01.js?v=4af8719c22"></script>
   <script src="dados/unidades/M01.U02.js?v=1fd2b5be69"></script>
   <script src="dados/unidades/M01.U03.js?v=4331693a90"></script>
+  <script src="dados/materiais-decisoes.js?v=425bd1d3b3"></script>
+  <script src="dados/percursos/M01.U01.js?v=3cbd434fab"></script>
   <script>
   (function () {
     'use strict';
@@ -2071,8 +2133,10 @@ body {background:#eaeef6;color:#192039}
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
-  <script src="app/universidade.js?v=2f7a7c4926"></script>
+  <script src="app/materiais.js?v=022a734e88"></script>
+  <script src="app/percurso.js?v=9042297ab7"></script>
+  <script src="app/universidade.js?v=e7ff47dd6d"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
-  <script src="app/consulta.js?v=f8ee1ac720"></script>
+  <script src="app/consulta.js?v=5befbdbd84"></script>
 </body>
 </html>

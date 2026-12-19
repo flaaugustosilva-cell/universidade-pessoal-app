@@ -11,6 +11,10 @@ Entrada:
   dados/caderno.js          caderno virtual: resumos, mapas, autores e pontos de atenção por unidade
   dados/situacao.js         ponto de retomada
   dados/unidades/*.js       uma unidade por arquivo (ver dados/unidades/LEIA-ME.md)
+  dados/materiais-decisoes.js       decisões aprovadas da Biblioteca por ID (Etapa 03; validadas aqui)
+  dados/percursos/*.js      trilha interativa por unidade (Etapa 03; ver dados/percursos/LEIA-ME.md; validada aqui)
+  app/materiais.js            organização da Biblioteca (funções puras)
+  app/percurso.js              trilha, Laboratório, acompanhamento e resumo para avaliação
   app/nucleo.js             gravação protegida dos dados do estudante (carregado antes de tudo)
   app/migracoes.js          migrações do registro da Universidade (IDs permanentes)
   app/backup.js             backup integral e restauração segura (desfaz restauração interrompida ao abrir)
@@ -140,7 +144,8 @@ rep('<nav class="fixed bottom-0', '<nav id="lang-nav" class="fixed bottom-0')
 
 ES_NAV = '''
     <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
-      <div class="grid grid-cols-4 gap-1">
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
         <button type="button" data-es-tab="caderno" class="es-nav-btn"><i data-lucide="notebook-pen" class="w-5 h-5 mb-0.5"></i><span>Caderno</span></button>
         <button type="button" data-es-tab="exercicios" class="es-nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Exercícios</span></button>
         <button type="button" data-es-tab="aulas" class="es-nav-btn"><i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i><span>Aulas</span></button>
@@ -299,11 +304,118 @@ def conferir_ids():
 
 
 conferir_ids()
+
+
+# ---------------------------------------------------------------- Etapa 03: Biblioteca e percursos (dados validados)
+def json_de(texto, inicio, fim, nome):
+    i, j = texto.find(inicio), texto.rfind(fim)
+    if i < 0 or j < 0:
+        raise SystemExit(f'{nome}: marcadores {inicio!r}/{fim!r} não encontrados')
+    try:
+        return json.loads(texto[i + len(inicio):j].strip().rstrip(';'))
+    except json.JSONDecodeError as e:
+        raise SystemExit(f'{nome}: o bloco precisa ser JSON (aspas duplas, sem comentários): {e}')
+
+
+def conferir_etapa03():
+    """Recusa o build se a Biblioteca ou um percurso tiver dado inválido. O app também valida e deixa de fora o que
+    estiver errado, mas aqui o erro aparece antes de publicar."""
+    cur = json.loads((root / 'dados' / 'curriculo.js').read_text(encoding='utf-8').split('window.UP_CURRICULO =', 1)[1].strip().rstrip(';'))
+    codigos = {m['codigo'] for m in cur['modulos']} | {u['codigo'] for m in cur['modulos'] for u in m['unidades']}
+    cmp_txt = (root / 'dados' / 'complementos.js').read_text(encoding='utf-8')
+    catalogo = json.loads(cmp_txt[cmp_txt.index('{'):cmp_txt.rindex('}') + 1])['materiais']
+    ids = {m['id'] for m in catalogo}
+    erros = []
+    btxt = (root / 'dados' / 'materiais-decisoes.js').read_text(encoding='utf-8')
+    try:
+        bib = json.loads(btxt.split('window.UP_BIBLIOTECA =', 1)[1].strip().rstrip(';'))
+    except (IndexError, json.JSONDecodeError) as e:
+        raise SystemExit(f'dados/materiais-decisoes.js precisa ser JSON depois de "window.UP_BIBLIOTECA =": {e}')
+    papeis = {'principal', 'secundario', 'aprofundamento', 'alternativa', 'opcional', 'consulta', 'complementar'}
+    for i in sorted(ids - set(bib['itens'])):
+        erros.append(f'biblioteca: {i} sem decisão')
+    for i, d in bib['itens'].items():
+        if i not in ids:
+            erros.append(f'biblioteca: decisão para ID inexistente {i}')
+        if d.get('cat') not in ('A', 'B', 'C', 'D', 'E'):
+            erros.append(f'biblioteca: {i} categoria inválida')
+        if d.get('estado', 'ativo') not in ('ativo', 'arquivado'):
+            erros.append(f'biblioteca: {i} estado inválido')
+        if d.get('estado', 'ativo') == 'ativo' and not d.get('destinos'):
+            erros.append(f'biblioteca: {i} ativo sem destino')
+        for cod, papel in d.get('destinos', []):
+            if cod not in codigos:
+                erros.append(f'biblioteca: {i} destino {cod} não existe no currículo')
+            if papel not in papeis:
+                erros.append(f'biblioteca: {i} papel inválido {papel}')
+    if bib.get('unidadeInicial', 'M01.U01') not in codigos:
+        erros.append(f"biblioteca: unidade inicial {bib.get('unidadeInicial')} não existe")
+    grupos = {}
+    for i, d in bib['itens'].items():
+        rec = d.get('reconferencia')
+        if rec is not None and (not isinstance(rec, dict) or rec.get('estado') not in ('pendente', 'feita') or not rec.get('motivo')):
+            erros.append(f'biblioteca: {i} reconferência inválida')
+        if d.get('leituraUnica'):
+            grupos.setdefault(d['leituraUnica'], []).append(i)
+    for m in catalogo:
+        if m.get('tipo') == 'Vídeo' and m.get('id') in bib['itens'] and not isinstance(bib['itens'][m['id']].get('reconferencia'), dict):
+            erros.append(f"biblioteca: vídeo {m['id']} sem estado de reconferência")
+    for k, l in grupos.items():
+        if len(l) < 2:
+            erros.append(f'biblioteca: leituraUnica {k} com um item só')
+    obrig = ('id', 'titulo', 'objetivo', 'instrucao', 'recurso', 'ferramenta', 'evidencia')
+    tipos = {'registro', 'classificar', 'fontes', 'laboratorio', 'avaliacao'}
+    vistos = set()
+    for arq in sorted((root / 'dados' / 'percursos').glob('*.js')):
+        p = json_de(arq.read_text(encoding='utf-8'), '/* PERCURSO-INICIO */', '/* PERCURSO-FIM */', arq.name)
+        cod = p.get('codigo')
+        if arq.stem != cod:
+            erros.append(f'{arq.name}: o nome do arquivo precisa ser o código ({cod})')
+        if cod not in codigos:
+            erros.append(f'{arq.name}: unidade {cod} não existe no currículo')
+        if cod in vistos:
+            erros.append(f'{arq.name}: percurso repetido')
+        vistos.add(cod)
+        objs = {o.get('id') for o in p.get('objetivos', [])}
+        if not objs or None in objs:
+            erros.append(f'{cod}: objetivos sem id')
+        if not p.get('passos'):
+            erros.append(f'{cod}: percurso principal vazio')
+        eids = set()
+        for sec, camada in (('passos', 'principal'), ('aprofundamento', 'aprofundamento'), ('recuperacao', 'recuperacao')):
+            for s in p.get(sec, []):
+                for k in obrig:
+                    if not str(s.get(k, '')).strip():
+                        erros.append(f'{cod}: {s.get("id", "?")} sem {k}')
+                if not ID_VALIDO.fullmatch(str(s.get('id', ''))):
+                    erros.append(f'{cod}: id de etapa inválido {s.get("id")}')
+                if s.get('id') in eids:
+                    erros.append(f'{cod}: etapa repetida {s.get("id")}')
+                eids.add(s.get('id'))
+                if s.get('camada') != camada or s.get('tipo') not in tipos:
+                    erros.append(f'{cod}: {s.get("id")} camada ou tipo inválido')
+                if not (isinstance(s.get('duracao'), (int, float)) and s['duracao'] > 0):
+                    erros.append(f'{cod}: {s.get("id")} sem duração em minutos')
+                for o in s.get('objetivos', []):
+                    if o not in objs:
+                        erros.append(f'{cod}: {s.get("id")} objetivo inexistente {o}')
+                for m in s.get('materiais', []):
+                    if m.get('ref') and m['ref'] not in ids:
+                        erros.append(f'{cod}: material com ref inexistente {m["ref"]}')
+                    if not m.get('pendente') and not all(str((m.get('roteiro') or {}).get(k, '')).strip() for k in ('antes', 'durante', 'depois')):
+                        erros.append(f'{cod}: material {m.get("ref") or m.get("titulo")} sem roteiro antes/durante/depois')
+    if erros:
+        raise SystemExit('Biblioteca ou percurso inválido:\n  ' + '\n  '.join(erros))
+
+
+conferir_etapa03()
+percursos = sorted((root / 'dados' / 'percursos').glob('*.js'))
 antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('dados/ids-legado.js') + script('app/backup.js') + script('dados/curriculo.js') + script('dados/documentos.js') + script('dados/situacao.js') + script('dados/complementos.js') + script('dados/caderno.js') + script('dados/unidades/_registro.js')
-         + ''.join(script(f'dados/unidades/{p.name}') for p in unidades))
+         + ''.join(script(f'dados/unidades/{p.name}') for p in unidades)
+         + script('dados/materiais-decisoes.js') + ''.join(script(f'dados/percursos/{p.name}') for p in percursos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/universidade.js')
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
 rep('</body>', script('app/consulta.js') + '</body>')
@@ -311,8 +423,9 @@ rep('</body>', script('app/consulta.js') + '</body>')
 
 # Lista de arquivos para o service worker guardar (uso sem internet)
 assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
-          './dados/curriculo.js', './dados/documentos.js', './dados/situacao.js', './dados/complementos.js', './dados/caderno.js', './dados/unidades/_registro.js', './dados/pronuncia.js', './dados/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js'] \
-         + [f'./dados/unidades/{p.name}' for p in unidades]
+          './dados/curriculo.js', './dados/documentos.js', './dados/situacao.js', './dados/complementos.js', './dados/caderno.js', './dados/unidades/_registro.js', './dados/pronuncia.js', './dados/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
+          './dados/materiais-decisoes.js', './app/materiais.js', './app/percurso.js'] \
+         + [f'./dados/unidades/{p.name}' for p in unidades] + [f'./dados/percursos/{p.name}' for p in percursos]
 sw = (root / 'sw.js').read_text(encoding='utf-8')
 sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')

@@ -22,7 +22,12 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
       assert.ok(fim.x + fim.width <= q.x);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
+    // Etapa 03: "Continuar" leva à próxima etapa da trilha (o estudo começa em M01.U01).
     await p.click('.up-hero button');
+    assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
+    assert.match(await p.textContent('.pc-passo > small'), /M01\.U01 · piloto · u01-diagnostico/);
+    await p.click('[data-es-tab="caderno"]');
+    await p.click('.up-unit[data-v="M01.U03"]');
     await p.click('[data-es="ir-aulas"]');
     assert.equal(await p.locator('[data-aula-un]:visible').getAttribute('data-aula-un'), 'M01.U03');
     await p.selectOption('[data-es="escolher-aula"]', {index:1});
@@ -49,9 +54,9 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     await p.click('#mode-switch [data-mode="estudos"]');
     assert.equal(await p.textContent('#app-title'), 'Quantum');
     assert.equal(await p.title(), 'Quantum');
-    // Caderno: a unidade em estudo vem do ponto de retomada; a aula traz o roteiro de estudo (PELA), recolhido
+    // Caderno: a unidade em estudo vem da trilha (Etapa 03: M01.U01); a aula traz o roteiro de estudo (PELA), recolhido
     await p.click('[data-es-tab="caderno"]');
-    assert.match(await p.textContent('.up-hero .up-label'), /M01\.U03/);
+    assert.match(await p.textContent('.up-hero .up-label'), /M01\.U01/);
     await p.click('[data-es-tab="aulas"]');
     const pela = p.locator('[data-aula-un]:visible .up-pela');
     assert.equal(await pela.count(), 1);

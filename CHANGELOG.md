@@ -1,5 +1,32 @@
 # Histórico de mudanças
 
+## Trilha da Universidade e Biblioteca organizada (Etapa 03, 19/12/2026)
+
+**Ajustes antes do merge (revisão de 19/12):** unidade ativa só M01.U01 (as demais em Próximas, acompanhando o progresso);
+registros do piloto separados por versão (`percursoPiloto`), sem contar para o percurso oficial; "Etapa 1 de 7" e
+estados Concluída/Disponível/Pendente; aviso sem cobrir o conteúdo; estado de reconferência dos 12 vídeos; as duas
+traduções de Gettier com leitura única.
+
+- Nova aba **Trilha**: botão **Continuar**, caminho principal de M01.U01 (piloto), aprofundamento opcional e
+  recuperação que aparece quando você erra. Cada etapa mostra objetivo, tempo, instrução, recurso, ferramenta e evidência.
+- Sua primeira resposta fica guardada; correções e ajudas ficam à parte, com data.
+- **Laboratório** (lápis com e sem água), com alternativa manual sem IA e resposta-modelo só depois do registro.
+- **Acompanhamento**: conclusão, domínio (NA, D0–D5), retenção (revisões ajustáveis) e transferência, separados.
+- **Copiar resumo para avaliação** e registro da devolutiva antes de seguir para M01.U02.
+- **Biblioteca** organizada pelo parecer aprovado: essenciais, complementares, em revisão, realocados, **Próximas**
+  unidades e **Arquivo** reversível com busca própria. Nada foi apagado; status e anotações continuam.
+- Wason: a solução só aparece depois da sua primeira resposta.
+
+## Botão Q · tutor contextual (Q2.1, 19/12/2026)
+
+- Novo botão **Explicar esta aula** no modo IA. A IA responde primeiro à dúvida, adapta ao nível escolhido, usa
+  exemplo e contraexemplo e termina com uma pergunta para você pensar.
+- Durante **Revisar (sem consultar)** a IA fica pausada: responda primeiro, para a resposta valer como evidência
+  independente. A consulta às aulas continua.
+- A prévia diz quando mensagens antigas da conversa não vão ser enviadas, e mostra os títulos das aulas anteriores
+  que vão junto (conteúdo do curso, nunca o seu progresso).
+- Depois de ativar, o ⚙ mostra só "IA ativa neste aparelho". Endereço e impressão ficam em "Detalhes técnicos".
+
 ## Botão Q · IA online: diagnóstico real (Q1.2, 19/12/2026)
 
 - "Testar a ponte" agora confere também a ligação com a Groq (lista os modelos da conta, sem gerar texto e sem mandar
