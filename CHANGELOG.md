@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## Botão Q · IA online: diagnóstico real (Q1.2, 19/12/2026)
+
+- "Testar a ponte" agora confere também a ligação com a Groq (lista os modelos da conta, sem gerar texto e sem mandar
+  pergunta) e diz a causa de uma falha: chave recusada, acesso negado, modelo indisponível, sem conexão...
+- Quando tudo está certo, a instrução de colar a impressão some ("Este aparelho já está autorizado") e o painel de
+  configuração se recolhe sozinho.
+- A mensagem de erro de uma pergunta diz a causa vinda da ponte. Nada pessoal, nenhuma chave e nenhuma pergunta aparece.
+- A resposta da IA mostra negrito, itálico, listas e títulos (antes aparecia **assim**). Continua sem HTML:
+  nada do texto da IA vira código na página.
+
 ## Caderno · Plano do dia (estudo diário, 17/12/2026)
 
 - No topo do Caderno: **Continuar meus estudos** (cerca de 3 h, o ciclo diário do Guia) ou **Tenho menos tempo

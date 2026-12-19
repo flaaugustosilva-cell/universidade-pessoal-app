@@ -78,7 +78,8 @@
         <p>Cole o endereço da sua ponte (ele aparece no painel da Cloudflare). Nada é enviado agora.</p>
         <div class="linha"><input id="cfgUrl" aria-label="Endereço da ponte" placeholder="https://….workers.dev" inputmode="url" autocomplete="off"><button id="cfgSalvar">Gerar código</button></div>
         <div id="cfgPronto" hidden>
-          <p>Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
+          <p id="cfgInstrucao">Copie esta impressão e cole na variável <b>TOKENS_SHA256</b> da ponte, no painel da Cloudflare. Ela não é segredo.</p>
+          <p id="cfgAutorizado" hidden>Este aparelho foi reconhecido pela ponte no último teste. A impressão abaixo só serve para revogar depois.</p>
           <p><code id="cfgImpressao"></code></p>
           <div class="linha"><button id="cfgCopiar">Copiar impressão</button><button id="cfgTestar">Testar a ponte</button></div>
           <p id="cfgEstado" role="status"></p>
@@ -112,9 +113,31 @@
   let pista = 0, pergunta = 0;
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null;
 
+  // Q1.2: a IA escreve em Markdown simples (**negrito**, listas, títulos). Aqui ele vira formatação SEM HTML:
+  // só nós de texto e os elementos strong/em/code criados pelo próprio app. Nada da resposta vira tag ou atributo.
+  function formatarIA(p, texto) {
+    const linhas = String(texto).replace(/\r\n?/g, '\n').split('\n').map(l => {
+      const t = /^\s{0,3}#{1,6}\s+(.*)$/.exec(l);
+      if (t) return '**' + t[1].replace(/\*\*/g, '') + '**';
+      return l.replace(/^(\s*)[-*+]\s+/, '$1• ');
+    });
+    const fonte = linhas.join('\n').replace(/\n{3,}/g, '\n\n');
+    const marca = /\*\*([^*\n][^\n]*?)\*\*|__([^_\n][^\n]*?)__|`([^`\n]+)`|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])/g;
+    let pos = 0, m;
+    while ((m = marca.exec(fonte))) {
+      if (m.index > pos) p.append(document.createTextNode(fonte.slice(pos, m.index)));
+      const el = document.createElement(m[1] !== undefined || m[2] !== undefined ? 'strong' : m[3] !== undefined ? 'code' : 'em');
+      el.textContent = m[1] ?? m[2] ?? m[3] ?? m[4];
+      p.append(el);
+      pos = marca.lastIndex;
+    }
+    if (pos < fonte.length) p.append(document.createTextNode(fonte.slice(pos)));
+  }
+
   function mostrar(texto, classe='') {
     const p = document.createElement('p');
-    p.textContent = texto;  // nunca HTML: a resposta da IA é sempre texto puro
+    if (classe === 'ia') formatarIA(p, texto);
+    else p.textContent = texto;  // nunca HTML: o texto entra sempre como texto puro
     if (classe) p.className = classe;
     log.append(p);
     if (log.children.length > 60) log.firstChild.remove();
@@ -208,7 +231,15 @@
     get('#cfgEstado').textContent = '';
     get('#cfgDesligar').hidden = !p;
     get('#cfgPronto').hidden = !p;
+    get('#cfgInstrucao').hidden = !!(p && p.autorizado);
+    get('#cfgAutorizado').hidden = !(p && p.autorizado);
     if (p) { get('#cfgUrl').value = p.url; get('#cfgImpressao').textContent = await impressao(p); }
+  }
+  // Q1.2: depois de um teste completo, o aparelho fica marcado como autorizado (só para a tela; a ponte é quem decide).
+  function marcarAutorizado(p, sim) {
+    const atual = lerPonte();
+    if (!mesmaPonte(p, atual) || !!atual.autorizado === sim) return;
+    localStorage.setItem(CHAVE_PONTE, JSON.stringify({ url: atual.url, publica: atual.publica, autorizado: sim }));
   }
   function ajustarModo(novo) {
     if (novo !== modo) reiniciar();
@@ -313,9 +344,11 @@
       if (controle !== emCurso || !mesmaPonte(ponte, lerPonte())) return;
       if (r.ok && typeof corpo.resposta === 'string') {
         mostrar(corpo.resposta, 'ia');
+        marcarAutorizado(ponte, true);
         historico = pedido.mensagens.concat([{ papel:'quantum', texto: corpo.resposta.slice(0, LIM.texto) }]);
       } else {
-        const msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,200) : 'A IA não respondeu agora.';
+        const msg = typeof corpo.mensagem === 'string' ? corpo.mensagem.slice(0,240) : 'A IA não respondeu agora.';
+        if (corpo.erro === 'nao_autorizado') marcarAutorizado(ponte, false);
         mostrar(/consulta às aulas continua/.test(msg) ? msg : msg + ' A consulta às aulas continua funcionando.', 'aviso');
       }
     } catch (e) {
@@ -372,11 +405,13 @@
     } catch (e) {
       return mostrar('Este navegador não permitiu criar a chave do aparelho (modo anônimo?). A consulta às aulas continua funcionando.', 'aviso');
     }
-    localStorage.setItem(CHAVE_PONTE, JSON.stringify({ url, publica }));
+    const jaAutorizado = !!(atualP && atualP.autorizado && atualP.url === url && atualP.publica === publica);
+    localStorage.setItem(CHAVE_PONTE, JSON.stringify(jaAutorizado ? { url, publica, autorizado: true } : { url, publica }));
     reiniciar();
     await mostrarConfig();
     get('#iaOpcoes').hidden = modo !== 'ia';
-    mostrar('Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
+    mostrar(jaAutorizado ? 'Mesmo endereço e mesmo código deste aparelho: nada mudou. Toque em "Testar a ponte" para conferir.'
+      : 'Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
   };
   get('#cfgCopiar').onclick = async () => {
     const t = get('#cfgImpressao').textContent;
@@ -402,12 +437,32 @@
       const e = await r.json().catch(() => ({}));
       if (!mesmaPonte(p, lerPonte())) { saida.textContent = ''; return; }  // desligada ou trocada durante o teste
       if (!r.ok || e.versao !== 'qp/1') saida.textContent = 'A ponte respondeu de um jeito inesperado. Confira o endereço e se o código colado é o mais novo.';
-      else if (e.falta && FALTA[e.falta]) saida.textContent = FALTA[e.falta];
+      else if (e.falta && FALTA[e.falta]) { saida.textContent = FALTA[e.falta]; if (e.falta === 'aparelho') { marcarAutorizado(p, false); get('#cfgInstrucao').hidden = false; get('#cfgAutorizado').hidden = true; } }
       else {
-        const g = e.cota_groq && Number(e.cota_groq.pedidos_dia);
-        saida.textContent = 'Tudo pronto. Limite da ponte: ' + (Number(e.limite_diario) || '?') + ' perguntas por dia neste aparelho.'
-          + (g ? ' Cota informada pela Groq: ' + g + ' por dia' + (Number.isFinite(Number(e.cota_groq.restantes)) && e.cota_groq.restantes !== null ? ', restam ' + Number(e.cota_groq.restantes) : '') + '.' : ' A cota da Groq aparece depois da primeira pergunta.')
-          + ' Já pode perguntar.';
+        // Q1.2: a ponte está configurada; agora confere a ligação real com a Groq (lista de modelos, sem gerar texto).
+        saida.textContent = 'Ponte pronta. Conferindo a Groq…';
+        const rd = await fetch(p.url + '/v1/diagnostico', { method:'GET', redirect:'error', credentials:'omit', cache:'no-store',
+          headers: { authorization: await assinar(p, 'GET', '/v1/diagnostico', '') }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+        const d = await rd.json().catch(() => ({}));
+        if (!mesmaPonte(p, lerPonte())) { saida.textContent = ''; return; }
+        if (rd.status === 404 || d.erro === 'nao_encontrado') {
+          saida.textContent = 'A ponte está com o código antigo: no painel da Cloudflare, cole o worker.js novo e clique em Deploy.';
+        } else if (rd.ok && d.groq === 'ok') {
+          const g = e.cota_groq && Number(e.cota_groq.pedidos_dia);
+          saida.textContent = 'Tudo pronto: conexão, chave e modelo ' + (d.modelo_disponivel ? 'principal' : 'reserva') + ' conferidos na Groq. '
+            + 'A primeira pergunta confirma a IA. Limite da ponte: ' + (Number(e.limite_diario) || '?') + ' perguntas por dia neste aparelho.'
+            + (g ? ' Cota informada pela Groq: ' + g + ' por dia.' : '');
+          marcarAutorizado(p, true);
+          get('#cfgInstrucao').hidden = true; get('#cfgAutorizado').hidden = false;
+          setTimeout(() => { if (mesmaPonte(p, lerPonte())) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
+        } else if (d.groq !== 'falha') {
+          saida.textContent = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'A ponte não conseguiu fazer o teste agora.';
+        } else {
+          const msg = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'Não consegui conferir a Groq.';
+          const det = [d.status_groq ? 'status ' + Number(d.status_groq) : '', typeof d.codigo_groq === 'string' ? d.codigo_groq.slice(0, 48) : '',
+            typeof d.erro_rede === 'string' ? d.erro_rede.slice(0, 40) : ''].filter(Boolean).join(', ');
+          saida.textContent = 'A ponte está pronta, mas a Groq falhou: ' + msg + (det ? ' (' + det + ')' : '');
+        }
       }
     } catch (err) {
       if (!mesmaPonte(p, lerPonte())) return;
