@@ -858,7 +858,7 @@
   const AREAS = { caderno: 'Caderno', exercicios: 'Exercícios', aulas: 'Aulas', materiais: 'Biblioteca' };
   const ATIVIDADES = { praticar: 'Praticar', revisar: 'Revisar (sem consultar)', atividades: 'Atividades' };
   function contextoAtual() {
-    if (S.mode !== 'estudos') return { area: 'Idiomas', unidade: null, titulo: null, etapaId: null, etapa: null, atividade: null };
+    if (S.mode !== 'estudos') return { area: 'Idiomas', unidade: null, titulo: null, etapaId: null, etapa: null, atividade: null, avaliacao: false };
     let etapaId = null, unidade = null, atividade = null;
     if (S.tab === 'aulas') {
       const card = main && main.querySelector('[data-aula-id]:not([hidden])');
@@ -873,8 +873,9 @@
     if (et) unidade = et.unidade;
     if (unidade && !unidadeDoc(unidade) && !unidadeConteudo(unidade)) unidade = null;
     const doc = unidade ? unidadeDoc(unidade) : null;
+    // avaliacao (Q2.1): campo estável, não depende do texto do rótulo; o botão Q pausa a IA quando é verdadeiro.
     return { area: AREAS[S.tab] || 'Caderno', unidade, titulo: doc ? doc.titulo : null,
-      etapaId: et ? et.id : null, etapa: et ? et.etapa : null, atividade };
+      etapaId: et ? et.id : null, etapa: et ? et.etapa : null, atividade, avaliacao: S.tab === 'exercicios' && S.exSub === 'revisar' };
   }
   Object.defineProperty(window, 'UPContexto', { value: Object.freeze({ atual: () => Object.freeze(contextoAtual()) }), writable: false, configurable: false });
 

@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## Botão Q · tutor contextual (Q2.1, 19/12/2026)
+
+- Novo botão **Explicar esta aula** no modo IA. A IA responde primeiro à dúvida, adapta ao nível escolhido, usa
+  exemplo e contraexemplo e termina com uma pergunta para você pensar.
+- Durante **Revisar (sem consultar)** a IA fica pausada: responda primeiro, para a resposta valer como evidência
+  independente. A consulta às aulas continua.
+- A prévia diz quando mensagens antigas da conversa não vão ser enviadas, e mostra os títulos das aulas anteriores
+  que vão junto (conteúdo do curso, nunca o seu progresso).
+- Depois de ativar, o ⚙ mostra só "IA ativa neste aparelho". Endereço e impressão ficam em "Detalhes técnicos".
+
 ## Botão Q · IA online: diagnóstico real (Q1.2, 19/12/2026)
 
 - "Testar a ponte" agora confere também a ligação com a Groq (lista os modelos da conta, sem gerar texto e sem mandar
