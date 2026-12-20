@@ -796,10 +796,14 @@
   const cartoesDevidos = () => { const agora = Date.now(); return Object.values(S.srs || {}).filter(x => x && x.due <= agora).length; };
   const diasDesde = iso => { if (!validIso(iso)) return null; const [y, m, d] = iso.split('-').map(Number), [y2, m2, d2] = today().split('-').map(Number);
     return Math.round((new Date(y2, m2 - 1, d2) - new Date(y, m - 1, d)) / 86400000); };
+  // P0: a data vem também do registro de proteção (cópias salvas em Idiomas ou Recomendações contam).
   function avisoCopia() {
-    const n = diasDesde(S.ultimaCopia);
+    const B = window.UPBackup, outra = (B && B.ultimaCopiaDia) ? B.ultimaCopiaDia() : '';
+    const n = diasDesde(validIso(outra) && (!validIso(S.ultimaCopia) || outra > S.ultimaCopia) ? outra : S.ultimaCopia);
+    const p = (B && B.lerProtecao) ? B.lerProtecao().persistente : null;
+    const risco = p === false ? ' O navegador ainda pode apagar os dados deste app se faltar espaço no aparelho.' : '';
     if (n !== null && n < DIAS_SEM_COPIA) return '';
-    return `<p class="es-text up-copia">${n === null ? 'Você ainda não salvou uma cópia dos seus estudos neste aparelho.' : `Sua última cópia foi há ${n} dias.`}
+    return `<p class="es-text up-copia">${n === null ? 'Você ainda não salvou uma cópia dos seus estudos neste aparelho.' : `Sua última cópia foi há ${n} dias.`}${risco}
       <button class="es-link" data-es="backup">Salvar cópia agora</button></p>`;
   }
   function avancosDoDia() {
