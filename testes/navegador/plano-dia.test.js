@@ -28,9 +28,9 @@ test('Plano do dia: 1 hora, revisão devida, síntese, dia concluído e registro
     const { p, externos } = await abrir(nav, srv);
     const cartao = p.locator('.up-hoje');
     await cartao.waitFor();
-    assert.ok(await cartao.getByRole('button', { name: 'Continuar meus estudos' }).isVisible());
+    assert.ok(await cartao.getByRole('button', { name: '3 horas', exact: true }).isVisible());
     assert.match(await cartao.innerText(), /ainda não salvou uma cópia/);
-    await cartao.getByRole('button', { name: 'Tenho menos tempo hoje' }).click();
+    await cartao.getByRole('button', { name: '1 hora', exact: true }).click();
     assert.equal(await p.locator('.up-hoje .up-bloco').count(), 5);
     assert.match(await p.locator('.up-hoje').innerText(), /1 revisão de unidade devida/);
 
@@ -62,7 +62,7 @@ test('Plano do dia: no dia seguinte recomeça sem dívida; a cópia apaga o lemb
   try {
     nav = await chromium.launch();
     const { p, externos } = await abrir(nav, srv);
-    await p.locator('.up-hoje').getByRole('button', { name: 'Continuar meus estudos' }).click();
+    await p.locator('.up-hoje').getByRole('button', { name: '3 horas', exact: true }).click();
     assert.equal(await p.locator('.up-hoje .up-bloco').count(), 6);
     await p.locator('.up-hoje [data-es="hoje-feito"][data-v="0"]').click();
 
@@ -71,7 +71,7 @@ test('Plano do dia: no dia seguinte recomeça sem dívida; a cópia apaga o lemb
     await p.reload();
     const cartao = p.locator('.up-hoje');
     await cartao.waitFor();
-    assert.ok(await cartao.getByRole('button', { name: 'Tenho menos tempo hoje' }).isVisible(), 'volta a escolha, sem blocos atrasados');
+    assert.ok(await cartao.getByRole('button', { name: '1 hora', exact: true }).isVisible(), 'volta a escolha, sem blocos atrasados');
     assert.equal(await p.locator('.up-hoje .up-bloco').count(), 0);
 
     const baixou = p.waitForEvent('download');
