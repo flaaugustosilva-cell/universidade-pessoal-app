@@ -102,9 +102,12 @@
         </select>
         <button id="explicar">Explicar esta aula</button>
         <button id="trecho" hidden>Explicar o trecho selecionado</button>
+        <button id="foto" aria-label="Anexar imagem à próxima pergunta">📷 Imagem</button>
+        <input type="file" id="fotoArq" accept="image/*" hidden>
         <button id="nova">Nova conversa</button>
         <button id="ajustes" aria-label="Configurar a IA">⚙</button>
       </div>
+      <p id="fotoInfo" class="linha" hidden><img id="fotoMini" alt="Imagem anexada" style="max-height:64px;max-width:96px;border-radius:6px"><span id="fotoNome"></span> <button id="fotoTirar" type="button">Tirar imagem</button></p>
       <div id="log" role="log" aria-live="polite"></div>
       <div id="previa" class="caixa" hidden>
         <p id="previaTexto"></p>
@@ -121,6 +124,28 @@
   const atual = () => aulas[escolha.selectedIndex];
   let pista = 0, pergunta = 0;
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null, emAvaliacao = false;
+  // P7 (20/12/2026): uma imagem para a PRÓXIMA pergunta. Reduzida aqui (lado maior até 1024 px, JPEG), vai só
+  // naquele pedido e é descartada logo depois: não entra no histórico, no backup nem em nada salvo no aparelho.
+  let imagemAnexada = null;
+  const IMAGEM_MAX = 390000;
+  async function reduzirImagem(arquivo) {
+    const bmp = await createImageBitmap(arquivo);
+    try {
+      for (const [lado, qualidade] of [[1024, 0.8], [1024, 0.6], [768, 0.6], [512, 0.6]]) {
+        const escala = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(bmp.width * escala)); c.height = Math.max(1, Math.round(bmp.height * escala));
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const url = c.toDataURL('image/jpeg', qualidade);
+        if (url.startsWith('data:image/jpeg;base64,') && url.length <= IMAGEM_MAX) return url;
+      }
+      return null;
+    } finally { if (bmp.close) bmp.close(); }
+  }
+  function tirarImagem() {
+    imagemAnexada = null;
+    get('#fotoInfo').hidden = true; get('#fotoNome').textContent = ''; get('#fotoMini').removeAttribute('src'); get('#fotoArq').value = '';
+  }
 
   // Q1.2: a IA escreve em Markdown simples (**negrito**, listas, títulos). Aqui ele vira formatação SEM HTML:
   // só nós de texto e os elementos strong/em/code criados pelo próprio app. Nada da resposta vira tag ou atributo.
@@ -340,6 +365,7 @@
     const anteriores = anterioresDe(a.codigo);
     if (anteriores.length) contexto.anteriores = anteriores;
     const pedido = { versao: 'qp/2', intencao: intencao || (trechoEscolhido ? 'trecho' : 'duvida'), modo: 'aprendizagem', mensagens, contexto };
+    if (imagemAnexada) pedido.imagem = imagemAnexada;
     // Corte explícito (plano Q2, princípio 4): o app não resume; diz quantas mensagens antigas ficam de fora.
     Object.defineProperty(pedido, 'cortadas', { value: todas.length - mensagens.length, enumerable: false });
     return pedido;
@@ -354,6 +380,7 @@
       + (deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
           + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
+      + (pedido.imagem ? '• a imagem que você anexou (' + Math.round(pedido.imagem.length * 0.75 / 1024) + ' KB; confira se não mostra dados pessoais)\n' : '')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
       + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
       + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
@@ -375,6 +402,7 @@
   function reiniciar() {
     interromper();
     historico = [];
+    tirarImagem();
     semPrevia = false;
     envioPendente = null;
     get('#previa').hidden = true;
@@ -394,7 +422,7 @@
     if (!destino) return ajustarModo('aulas');
     const pedido = montarPedido(texto, trechoEscolhido, intencao);
     envioPendente = { pedido, texto, ponte: destino };
-    if (semPrevia && !trechoEscolhido) return enviarIA();
+    if (semPrevia && !trechoEscolhido && !pedido.imagem) return enviarIA();
     get('#previaTexto').textContent = destino.url + '\n' + descrever(pedido, !!trechoEscolhido);
     get('#previaSempre').checked = false;
     get('#previa').hidden = false;
@@ -409,6 +437,7 @@
     }
     const { pedido, texto } = envioPendente;
     envioPendente = null;
+    if (pedido.imagem) tirarImagem();  // descarte: a imagem vai só neste pedido
     if (get('#previaSempre').checked) semPrevia = true;
     get('#previa').hidden = true;
     mostrar(texto,'eu');
@@ -572,7 +601,21 @@
     get('#cfgVer').setAttribute('aria-expanded', String(abrir));
   };
   get('#enviar').onclick = () => enviarIA();
-  get('#cancelar').onclick = () => { envioPendente = null; get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
+  get('#foto').onclick = () => get('#fotoArq').click();
+  get('#fotoTirar').onclick = () => tirarImagem();
+  get('#fotoArq').onchange = async () => {
+    const arquivo = get('#fotoArq').files && get('#fotoArq').files[0];
+    if (!arquivo) return;
+    let url = null;
+    try { url = /^image\//.test(arquivo.type) ? await reduzirImagem(arquivo) : null; } catch (e) { url = null; }
+    if (!url) { tirarImagem(); return mostrar('Não consegui usar essa imagem. Tente uma foto JPG ou PNG.', 'aviso'); }
+    imagemAnexada = url;
+    get('#fotoMini').src = url;  // miniatura: confira o que vai antes de enviar
+    get('#fotoNome').textContent = '📷 Imagem pronta (' + Math.round(url.length * 0.75 / 1024) + ' KB): vai junto com a próxima pergunta.';
+    get('#fotoInfo').hidden = false;
+    campo.focus();
+  };
+  get('#cancelar').onclick = () => { envioPendente = null; tirarImagem(); get('#previa').hidden = true; mostrar('Cancelado. Nada foi enviado.'); };
   get('#parar').onclick = () => { interromper(); mostrar('Parei de esperar. A IA pode ter recebido a pergunta.', 'aviso'); };
   get('form').onsubmit = e => {
     e.preventDefault();
