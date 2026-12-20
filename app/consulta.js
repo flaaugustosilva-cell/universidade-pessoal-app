@@ -114,8 +114,12 @@
         <label style="display:block"><input type="checkbox" id="previaSempre" style="min-height:auto;flex:none"> Não perguntar de novo nesta conversa</label>
         <div class="linha"><button id="enviar">Enviar</button><button id="cancelar">Cancelar</button></div>
       </div>
+      <div id="micAviso" class="caixa" hidden>
+        <p>Para virar texto, o navegador envia o áudio da sua fala ao serviço de voz dele (no Android, o Google). Só enquanto o 🎤 estiver ligado; o app não grava áudio. O texto aparece no campo para você conferir antes de enviar.</p>
+        <div class="linha"><button id="micOk" type="button">Entendi, usar o microfone</button><button id="micNao" type="button">Agora não</button></div>
+      </div>
       <nav id="acoes"><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
-      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="buscar">Buscar</button><button id="parar" type="button" hidden>Parar</button></form>
+      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="buscar">Buscar</button><button id="parar" type="button" hidden>Parar</button></form>
     </dialog>`;
   const get = s => ui.querySelector(s);
   const tela = get('dialog'), log = get('#log'), escolha = get('#aula'), campo = get('#campo');
@@ -601,6 +605,37 @@
     get('#cfgVer').setAttribute('aria-expanded', String(abrir));
   };
   get('#enviar').onclick = () => enviarIA();
+  // P8b (20/12/2026, decisão do Flavio): falar a pergunta. Aviso no primeiro uso; o texto só vai ao campo,
+  // nunca é enviado sozinho. Sem reconhecimento de fala no navegador, o botão não aparece.
+  const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const CHAVE_MIC = 'quantum_mic_aviso_v1';
+  let ouvindo = null;
+  function pararMic() {
+    if (ouvindo) { const o = ouvindo; ouvindo = null; try { o.abort(); } catch (e) {} }
+    get('#falar').setAttribute('aria-pressed', 'false'); get('#falar').textContent = '🎤';
+  }
+  function ligarMic() {
+    const rec = new Reconhecer();
+    rec.lang = 'pt-BR'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+    rec.onresult = ev => {
+      const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+      if (typeof t === 'string' && t.trim()) { campo.value = t.trim().slice(0, 400); campo.focus(); }
+    };
+    rec.onerror = ev => { if (ouvindo === rec && ev && ev.error !== 'aborted') mostrar(ev.error === 'not-allowed' ? 'O microfone não foi liberado neste navegador.' : 'Não entendi a fala. Tente de novo ou digite.', 'aviso'); };
+    rec.onend = () => { if (ouvindo === rec) { ouvindo = null; pararMic(); } };
+    ouvindo = rec;
+    get('#falar').setAttribute('aria-pressed', 'true'); get('#falar').textContent = '⏹';
+    try { rec.start(); } catch (e) { pararMic(); }
+  }
+  if (Reconhecer) get('#falar').hidden = false;
+  get('#falar').onclick = () => {
+    if (ouvindo) return pararMic();
+    if (localStorage.getItem(CHAVE_MIC) !== '1') { get('#micAviso').hidden = false; return get('#micOk').focus(); }
+    ligarMic();
+  };
+  get('#micOk').onclick = () => { localStorage.setItem(CHAVE_MIC, '1'); get('#micAviso').hidden = true; ligarMic(); };
+  get('#micNao').onclick = () => { get('#micAviso').hidden = true; };
+  tela.addEventListener('close', pararMic);
   get('#foto').onclick = () => get('#fotoArq').click();
   get('#fotoTirar').onclick = () => tirarImagem();
   get('#fotoArq').onchange = async () => {
