@@ -32,7 +32,7 @@ async function usar(p) {
     const espera = () => new Promise(r => setTimeout(r, 60));
     const clica = s => { const e = document.querySelector(s); if (e) e.click(); };
     clica('#mode-switch [data-mode="estudos"]'); await espera();
-    for (const t of ['caderno', 'exercicios', 'aulas', 'materiais', 'caderno']) { clica(`#es-nav [data-es-tab="${t}"]`); await espera(); }
+    for (const t of ['caderno', 'exercicios', 'aulas', 'materiais', 'caderno']) { window.__universidade.irPara(t === 'caderno' ? 'trilha' : t); await espera(); }
     clica('[data-es="abrir-un"][data-v="M01.U01"]'); await espera(); clica('[data-es="fechar-un"]'); await espera();
     clica('#mode-switch [data-mode="idiomas"]'); await espera();
     for (const t of ['trilha', 'vocab', 'lessons', 'trilha']) { clica(`#lang-nav [data-tab="${t}"]`); await espera(); }

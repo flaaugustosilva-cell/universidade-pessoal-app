@@ -186,7 +186,13 @@
     const streak = T.state.lastDay === hoje() || T.state.lastDay === dstr(Date.now() - 864e5) ? (T.state.streak || 0) : 0;
     const fracos = Object.values(P[L].erros).filter(n => n > 0).length;
     let k = 0;
-    const caminho = us.map(u => `<div class="tl-unid"><div class="tl-banner ${L}"><small>${esc(u.cod || 'Unidade')}</small><b>${esc(u.titulo)}</b><span>${u.palavras.length} palavras · ${u.frasesTodas.length} frases</span><div class="tl-guia-bts">${window.__pron ? `<button class="tl-guia-btn" data-tl="guia" data-v="${esc(u.id)}">🗣 Como pronunciar</button>` : ''}${L === 'zh' && window.__escrita ? `<button class="tl-guia-btn" data-tl="escrita" data-v="${esc(u.id)}">✍️ Como escrever</button>` : ''}</div></div>
+    // P2 (20/12/2026): unidades agrupadas por módulo do currículo, com o progresso de cada unidade.
+    const MODS = ((window.UP_CURRICULO || {}).modulos || []), nomeMod = c => { const m = MODS.find(x => x.codigo === c); return m ? m.titulo : ''; };
+    let modAnt = '';
+    const cabMod = u => { const m = (u.cod || '').slice(0, 3); if (!m || m === modAnt) return ''; modAnt = m;
+      return `<h3 class="tl-mod" data-mod="${esc(m)}"><small>Módulo ${esc(m.slice(1))}</small>${esc(nomeMod(m))}</h3>`; };
+    const progU = u => { const f = u.licoes.filter(x => P[L].feitas[x.key]).length; return `${f} de ${u.licoes.length} concluídas`; };
+    const caminho = us.map(u => cabMod(u) + `<div class="tl-unid"><div class="tl-banner ${L}"><small>${esc(u.cod || 'Unidade')}</small><b>${esc(u.titulo)}</b><span>${u.palavras.length} palavras · ${u.frasesTodas.length} frases · ${progU(u)}</span><div class="tl-guia-bts">${window.__pron ? `<button class="tl-guia-btn" data-tl="guia" data-v="${esc(u.id)}">🗣 Como pronunciar</button>` : ''}${L === 'zh' && window.__escrita ? `<button class="tl-guia-btn" data-tl="escrita" data-v="${esc(u.id)}">✍️ Como escrever</button>` : ''}</div></div>
       <div class="tl-nos">${u.licoes.map(x => {
         const feita = P[L].feitas[x.key], lib = liberada(us, x.key), eAtual = cur && cur.key === x.key, off = ['0', '42px', '64px', '42px', '0', '-42px', '-64px', '-42px'][k++ % 8];
         const cls = feita ? 'feita' : eAtual ? 'atual' : lib ? 'livre' : 'bloq';

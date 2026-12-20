@@ -26,15 +26,16 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     await p.click('.up-hero button');
     assert.equal(await p.locator('.pc-passo .es-tag').first().textContent(), 'Etapa 1 de 7');
     assert.match(await p.textContent('.pc-passo > small'), /M01\.U01 · piloto · u01-diagnostico/);
-    await p.click('[data-es-tab="caderno"]');
-    await p.click('.up-unit[data-v="M01.U03"]');
+    await p.click('[data-es-tab="trilha"]');
+    await p.click('details[data-un="M01.U03"] > summary'); // P2: a unidade se abre na própria Trilha
+    await p.click('details[data-un="M01.U03"] [data-es="abrir-un"]');
     await p.click('[data-es="ir-aulas"]');
     assert.equal(await p.locator('[data-aula-un]:visible').getAttribute('data-aula-un'), 'M01.U03');
     await p.selectOption('[data-es="escolher-aula"]', {index:1});
     assert.equal(await p.locator('[data-aula-un]:visible').count(), 1);
-    await p.click('[data-es-tab="caderno"]');
-    await p.click('[data-es="fechar-un"]');
-    await p.locator('summary').filter({hasText:'Glossário'}).first().click();
+    await p.click('[data-es-tab="trilha"]'); // P2: a Trilha já volta à lista de módulos
+    await p.locator('summary').filter({hasText:'Caderno do módulo'}).first().click();
+    await p.locator('summary').filter({hasText:/^Glossário/}).first().click();
     await p.fill('[data-es="busca"]','zzzzinexistente');
     assert.ok(await p.locator('.es-none').first().isVisible());
     await p.click('[data-es-tab="materiais"]');
@@ -55,9 +56,9 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     assert.equal(await p.textContent('#app-title'), 'Quantum');
     assert.equal(await p.title(), 'Quantum');
     // Caderno: a unidade em estudo vem da trilha (Etapa 03: M01.U01); a aula traz o roteiro de estudo (PELA), recolhido
-    await p.click('[data-es-tab="caderno"]');
+    await p.click('[data-es-tab="trilha"]');
     assert.match(await p.textContent('.up-hero .up-label'), /M01\.U01/);
-    await p.click('[data-es-tab="aulas"]');
+    await p.evaluate(() => window.__universidade.irPara('aulas'));
     const pela = p.locator('[data-aula-un]:visible .up-pela');
     assert.equal(await pela.count(), 1);
     assert.equal(await pela.evaluate(d => d.open), false);

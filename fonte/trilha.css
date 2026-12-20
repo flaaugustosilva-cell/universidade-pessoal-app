@@ -12,6 +12,7 @@
     .tl-caminho { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
     .tl-unid { display: flex; flex-direction: column; gap: 14px; }
     .tl-banner { border-radius: 18px; padding: 14px 16px; color: #fff; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(135deg, #4f46e5, #0d9488); }
+    .tl-mod { font-size: 15px; font-weight: 800; color: #1e293b; margin: 18px 4px 2px; display: flex; flex-direction: column; } .tl-mod small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
     .tl-banner.zh { background: linear-gradient(135deg, #be123c, #d97706); }
     .tl-banner small { font-size: 12px; font-weight: 800; letter-spacing: .06em; opacity: .9; } .tl-banner b { font-size: 17px; line-height: 1.25; } .tl-banner span { font-size: 12px; opacity: .9; }
     .tl-nos { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; }

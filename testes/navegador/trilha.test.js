@@ -64,7 +64,7 @@ test('Trilha M01.U01 no celular: continuar, original + correção + ajuda, retom
   try {
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     assert.match(await p.textContent('.pc-topo'), /M01\.U01/);
     assert.doesNotMatch(await p.textContent('#main-content'), /\bXP\b/, 'a Universidade não usa XP');
     assert.match(await p.textContent('.pc-topo'), /Etapa 1 de 7 · 0 concluídas/);
@@ -144,7 +144,7 @@ test('Acompanhamento separado, resumo sem segredos, devolutiva; o piloto não av
   try {
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv);
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-abrir"][data-p="u01-diagnostico"]');
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-RESUMO-VEJO');
     await p.click('[data-es="pc-voltar"]');
@@ -235,7 +235,7 @@ test('Biblioteca: grupos aprovados, Próximas, Arquivo reversível com busca pr�
     const ids = await p.locator('[data-obra]').evaluateAll(l => l.map(x => x.dataset.idMat));
     assert.ok(ids.includes('pc-ilusoes') && ids.includes('m-ime-metodo')); assert.ok(!ids.includes('pc-andrade'));
     // Atividades: Wason com solução oculta até a primeira resposta; Seeing Theory em Próximas
-    await p.click('[data-es-tab="exercicios"]'); await p.click('[data-es="exsub"][data-v="atividades"]');
+    await p.evaluate(() => window.__universidade.irPara('exercicios')); await p.click('[data-es="exsub"][data-v="atividades"]');
     // Wason é da M01.U03: fica em Próximas enquanto a unidade ativa é M01.U01
     assert.equal(await p.locator('details [data-ativ="pc-wason"]').count(), 1);
     await p.evaluate(() => document.querySelectorAll('details').forEach(d => { if (d.querySelector('[data-ativ="pc-wason"]')) d.open = true; }));
@@ -247,10 +247,10 @@ test('Biblioteca: grupos aprovados, Próximas, Arquivo reversível com busca pr�
     assert.equal((await estado(p)).mat['pc-wason'].resposta.texto, 'FICTICIO-WASON');
     assert.equal(await p.locator('details [data-ativ="pc-seeing-theory"]').count(), 1);
     // Aulas: os vídeos mostram o estado da reconferência
-    await p.click('[data-es-tab="aulas"]');
+    await p.evaluate(() => window.__universidade.irPara('aulas'));
     assert.ok(await p.locator('text=reconferência pendente').count() > 0);
     // Notas de auditoria no Caderno
-    await p.click('[data-es-tab="caderno"]');
+    await p.click('[data-es-tab="trilha"]');
     assert.equal(await p.locator('summary', { hasText: 'Notas de auditoria (1)' }).count(), 1);
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
@@ -275,7 +275,7 @@ test('Backup e restauração levam a trilha; juntar não apaga respostas do apar
     // Restaurar substituindo, depois abrir a trilha: a resposta original aparece
     await p.evaluate(async t => { const B = window.UPBackup; localStorage.removeItem('up_universidade_v1'); B.aplicar(B.planejar(await B.analisar(t), 'substituir', localStorage), localStorage); }, copia);
     await p.reload();
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-abrir"][data-p="u01-diagnostico"]');
     assert.match(await p.textContent('.pc-orig'), /FICTICIO-BACKUP/);
     // Registro de trilha inválido num backup é recusado
@@ -291,7 +291,7 @@ test('Sem IA a trilha funciona; Idiomas continua igual; telas sem corte em 320, 
     nav = await chromium.launch();
     const { p, erros, externos } = await abrir(nav, srv, { semQ: true });
     assert.equal(await p.locator('#up-q').count(), 0, 'botão Q ausente (sem IA)');
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-abrir"][data-p="u01-sintese"]');
     assert.match(await p.textContent('#main-content'), /O Q não está disponível/);
     await guardar(p, 'u01-sintese', 'sintese', 'FICTICIO-SINTESE');
@@ -303,12 +303,12 @@ test('Sem IA a trilha funciona; Idiomas continua igual; telas sem corte em 320, 
     await p.waitForSelector('.tl-no');
     assert.ok(await p.locator('.tl-no').count() > 0);
     await p.click('#mode-switch [data-mode="estudos"]');
-    assert.equal((await estado(p)).tab, 'trilha');
+    assert.equal((await estado(p)).tab, 'percurso'); // P2: a trilha interativa é uma tela interna da Trilha
     await preservados(p);
     for (const largura of [320, 390, 1280]) {
       await p.setViewportSize({ width: largura, height: 800 });
       for (const tela of ['trilha', 'passo', 'materiais']) {
-        if (tela === 'trilha') { await p.click('[data-es-tab="trilha"]'); if (await p.locator('[data-es="pc-voltar"]').count()) await p.click('[data-es="pc-voltar"]'); }
+        if (tela === 'trilha') { await p.evaluate(() => window.__universidade.irPara('percurso')); if (await p.locator('[data-es="pc-voltar"]').count()) await p.click('[data-es="pc-voltar"]'); }
         else if (tela === 'passo') await p.click('[data-es="pc-abrir"][data-p="u01-laboratorio"]');
         else await p.click('[data-es-tab="materiais"]');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem corte lateral em ${largura}px (${tela})`);
@@ -329,7 +329,7 @@ test('Reversão parcial: sem o arquivo de decisões, a Biblioteca volta a ser mo
     await p.click('[data-es-tab="materiais"]');
     assert.match(await p.locator('[data-es="matfiltro"] option').first().textContent(), /Tipos \(31\)/);
     assert.equal(await p.locator('#up-arquivo').count(), 0);
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     assert.match(await p.textContent('.pc-topo'), /M01\.U01/);
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -356,7 +356,7 @@ test('Isolamento: registros do piloto não contam para o percurso oficial nem pa
     const { p, erros, externos } = await abrir(nav, srv, { ini });
     // A revisão do piloto (vencida em 2000) não entra na agenda; a do Caderno antigo continua lá
     assert.doesNotMatch(await p.textContent('#main-content'), /\(trilha\)/);
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     assert.match(await p.textContent('.pc-topo'), /Etapa 3 de 7 · 2 concluídas/);
     await abrirDetalhes(p, '.pc-acomp');
     assert.match(await p.textContent('.pc-acomp'), /registros são de teste e ficam separados/);
@@ -376,7 +376,7 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     nav = await chromium.launch();
     const ini = comPiloto(), antes = JSON.stringify(ini.up_universidade_v1.percursoPiloto);
     const { p, erros, externos } = await abrir(nav, srv, { ini, percurso: { estado: 'aprovado', versao: 1 } });
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     const topo = await p.textContent('.pc-topo');
     assert.match(topo, /Etapa 1 de 7 · 0 concluídas/, 'oficial começa vazio');
     assert.doesNotMatch(await p.textContent('.pc-banner'), /PILOTO/);
@@ -408,10 +408,10 @@ test('Transição: conteúdo aprovado começa do zero, piloto fica guardado à p
     assert.equal(await p.locator('#up-proximas [data-id-mat="m-gettier-pt"]').count(), 0, 'Gettier sai de Próximas');
     assert.equal(await p.locator('[data-obra][data-id-mat="m-gettier-pt"]').count(), 1);
     // Conclusão oficial entra na agenda de revisões do dia
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('up_universidade_v1')); s.percurso['M01.U01'].conclusao = { data: '2000-02-01' }; s.percurso['M01.U01'].proxima = '2000-02-02'; localStorage.setItem('up_universidade_v1', JSON.stringify(s)); });
     await p.reload();
-    await p.click('[data-es-tab="caderno"]');
+    await p.click('[data-es-tab="trilha"]');
     assert.match(await p.textContent('#main-content'), /M01\.U01 \(trilha\)/);
     await preservados(p);
     assert.deepEqual(erros, []); assert.deepEqual(externos, []);
@@ -423,7 +423,7 @@ test('Nova versão do piloto (v2) começa vazia e mantém a v1 guardada', async 
   try {
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv, { ini: comPiloto(), percurso: { estado: 'piloto', versao: 2 } });
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     assert.match(await p.textContent('.pc-topo'), /Etapa 1 de 7 · 0 concluídas/);
     await abrirDetalhes(p, '.pc-acomp');
     assert.match(await p.textContent('.pc-acomp'), /Registros de piloto guardados \(1\)[\s\S]*Piloto v1/);
@@ -441,7 +441,7 @@ test('Aviso (toast) ocupa a faixa da navegação e não cobre o conteúdo', asyn
   try {
     nav = await chromium.launch();
     const { p, erros } = await abrir(nav, srv, { largura: 320 });
-    await p.click('[data-es-tab="trilha"]');
+    await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-continuar"]');
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-TOAST');
     const [t, nav2] = await p.evaluate(() => [document.getElementById('toast'), document.getElementById('es-nav')].map(e => e.getBoundingClientRect().toJSON()));
