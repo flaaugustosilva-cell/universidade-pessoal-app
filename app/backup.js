@@ -417,6 +417,40 @@
     }
   }
 
+  // ---------------------------------------------------------------- proteção do armazenamento (P0, 20/12/2026)
+  // 1. Pede ao navegador que não apague os dados deste site sozinho quando faltar espaço (navigator.storage.persist).
+  //    O navegador decide; o resultado fica anotado (true, false ou null = não deu para saber).
+  // 2. Anota a data da última cópia salva, venha ela do botão da Universidade, de Idiomas ou das Recomendações.
+  // Registro só deste aparelho, fora do backup: não lê nem muda nenhuma chave de estudo.
+  const CHAVE_PROTECAO = 'up_protecao_v1';
+  function lerProtecao(storage) {
+    const r = N ? N.ler(CHAVE_PROTECAO, storage) : { estado: 'vazio' };
+    const v = r.estado === 'ok' ? r.valor : {};
+    return { persistente: typeof v.persistente === 'boolean' ? v.persistente : null,
+      conferidoEm: typeof v.conferidoEm === 'string' ? v.conferidoEm : '', ultimaCopia: typeof v.ultimaCopia === 'string' ? v.ultimaCopia : '' };
+  }
+  const gravarProtecao = (mudanca, storage) => !!N && N.gravar(CHAVE_PROTECAO, Object.assign(lerProtecao(storage), mudanca), storage);
+  async function protegerArmazenamento(storage, nav) {
+    const sm = (nav || g.navigator || {}).storage;
+    let persistente = null;
+    if (sm && typeof sm.persisted === 'function') {
+      try {
+        persistente = !!(await sm.persisted());
+        if (!persistente && typeof sm.persist === 'function') persistente = !!(await sm.persist());
+      } catch (e) { persistente = null; }
+    }
+    gravarProtecao({ persistente, conferidoEm: agora() }, storage);
+    return persistente;
+  }
+  const registrarCopia = (quando, storage) => gravarProtecao({ ultimaCopia: quando || agora() }, storage);
+  // Dia local (AAAA-MM-DD) da última cópia, ou '' se nunca houve.
+  function ultimaCopiaDia(storage) {
+    const d = new Date(lerProtecao(storage).ultimaCopia);
+    if (isNaN(d)) return '';
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  if (g.document && rec.estado !== 'travada' && rec.estado !== 'falhou') protegerArmazenamento().catch(() => {});
+
   // ---------------------------------------------------------------- interface (só no navegador)
   // Diretriz de simplicidade (docs/diretrizes.md): linguagem simples, decisões técnicas automáticas,
   // só aparece o que depende do estudante; detalhes técnicos ficam em "Detalhes" (fechado).
@@ -435,6 +469,7 @@
     const quando = agora();
     const b = await criar(null, quando);
     baixarTexto(JSON.stringify(b, null, 2), nomeArquivo(quando));
+    registrarCopia(quando);
     return b;
   }
 
@@ -590,5 +625,6 @@
   }
 
   g.UPBackup = { FORMATO, PRINCIPAIS, CHAVE_DIARIO, CHAVE_CONFLITOS, PREFIXO_PRE, canonico, sha256, resumir, validarRegistro,
-    criar, analisar, planejar, aplicar, desfazer, recuperar, terminou, impressao, mesclar, nomeArquivo, exportar, escolherArquivo, restaurarTexto };
+    criar, analisar, planejar, aplicar, desfazer, recuperar, terminou, impressao, mesclar, nomeArquivo, exportar, escolherArquivo, restaurarTexto,
+    CHAVE_PROTECAO, lerProtecao, protegerArmazenamento, registrarCopia, ultimaCopiaDia };
 })(typeof window !== 'undefined' ? window : globalThis);
