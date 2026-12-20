@@ -888,7 +888,8 @@
   }
   const viewBackup = () => `<div class="es-card"><h2 class="es-h2">Cópia dos seus estudos</h2><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
-    <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p></div>`;
+    <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p>
+    ${window.UPConta ? window.UPConta.html() : ''}</div>`;
 
   // ---------------------------------------------------------------- IDIOMAS: cartões extras na aba Aulas de Idiomas
   function minutosSemana(lang) {
