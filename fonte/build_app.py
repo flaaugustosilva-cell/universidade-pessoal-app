@@ -426,5 +426,10 @@ assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', '
          + [f'./dados/unidades/{p.name}' for p in unidades] + [f'./dados/percursos/{p.name}' for p in percursos]
 sw = (root / 'sw.js').read_text(encoding='utf-8')
 sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
+# P3 (20/12/2026): o nome do cache acompanha a versão do index.html (que já leva o hash de cada script). Cada
+# publicação instala um service worker novo, que guarda o conjunto inteiro da versão nova antes de apagar o antigo:
+# sem internet, o app nunca mistura arquivos de versões diferentes.
+versao = hashlib.sha256(s.encode('utf-8')).hexdigest()[:10]
+sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')
