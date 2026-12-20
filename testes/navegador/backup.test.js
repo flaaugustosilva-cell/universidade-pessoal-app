@@ -30,7 +30,9 @@ async function abrir(inicial) {
 }
 const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
 const arquivo = (nome, conteudo) => { const f = path.join(TMP, nome); fs.writeFileSync(f, conteudo); return f; };
+const abrirCopia = p => p.evaluate(() => { const d = document.querySelector('.up-copia-conta'); if (d && !d.open) d.open = true; });
 async function escolher(p, seletor, caminho) {
+  await abrirCopia(p);
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click(seletor)]);
   await fc.setFiles(caminho);
 }
@@ -41,7 +43,8 @@ async function confirmarERecarregar(p) {
 
 test('ciclo completo pela tela: salvar backup, restaurar num aparelho vazio, todas as áreas de volta', async () => {
   const a = await abrir(Object.assign({}, FICTICIOS, { 'up_quarentena:up_trilha_v1:2000-01-01T00:00:00.000Z': '{QUEBRADO' }));
-  const [dl] = await Promise.all([a.p.waitForEvent('download'), a.p.click('[data-es="backup"]')]);
+  await abrirCopia(a.p);
+  const [dl] = await Promise.all([a.p.waitForEvent('download'), a.p.click('.up-copia-conta [data-es="backup"]')]);
   assert.match(dl.suggestedFilename(), /^universidade-pessoal-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const caminho = path.join(TMP, 'completo.json');
   await dl.saveAs(caminho);

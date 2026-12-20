@@ -637,7 +637,7 @@
   function viewUnidadeTrilha(u, aberta) {
     const cod = u.codigo, tem = temConteudo(cod), aulas = aulasDe(cod), prog = progressoUnidade(cod), [st, cls] = situacao(cod);
     const linhaAula = a => `<div class="es-mrow"><div><b>${esc(a.titulo)}</b><small>${esc(a.aula)} · ${esc(a.etapa)}</small></div>
-      <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="aula-abrir" data-v="${esc(a.id)}">Abrir</button>${D.praticas[a.id] ? `<button class="es-btn es-ghost es-sm" data-es="pratica" data-v="${esc(a.id)}">Praticar</button>` : ''}${a.perguntas.length ? `<button class="es-btn es-ghost es-sm" data-es="revisar-etapa" data-v="${esc(a.id)}">Revisar</button>` : ''}</div></div>`;
+      <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="aula-abrir" data-v="${esc(a.id)}">Abrir</button>${D.praticas[a.id] ? `<button class="es-btn es-ghost es-sm" data-es="pratica" data-v="${esc(a.id)}">Praticar</button>` : ''}</div></div>`;
     return `<details class="up-tu" data-un="${esc(cod)}" ${aberta ? 'open' : ''}>
       <summary><span class="up-num">${esc(cod.split('.U').pop())}</span><span class="up-tu-tit">${esc(u.titulo)}<small>${tem ? esc(st) : 'Aguardando conteúdo'}</small></span>${concluida(cod) ? '<span class="es-badge es-b4">✓</span>' : ''}</summary>
       <div class="up-tu-corpo">
@@ -645,7 +645,7 @@
         ${PC && PC.porCod(cod) ? `<button class="es-btn es-primary es-full" data-es="pc-abrir" data-v="${esc(cod)}" data-p="">Abrir a trilha interativa</button>` : ''}
         ${aulas.length ? `<h4 class="up-tu-h">Aulas, exercícios e revisões (${aulas.length})</h4><div class="es-mini">${aulas.map(linhaAula).join('')}</div>` : ''}
         <h4 class="up-tu-h">${tem ? 'Avaliações, revisões e caderno' : 'Unidade'}</h4>
-        <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="abrir-un" data-v="${esc(cod)}">${tem ? 'Abrir caderno e avaliações' : 'Ver a unidade'}</button>${tem ? `<button class="es-btn es-ghost es-sm" data-es="mat-unidade" data-v="${esc(cod)}">Materiais</button>` : ''}</div>
+        <div class="up-tu-bts"><button class="es-btn es-ghost es-sm" data-es="abrir-un" data-v="${esc(cod)}">${tem ? 'Abrir caderno e avaliações' : 'Ver a unidade'}</button></div>
       </div></details>`;
   }
   function viewModuloTrilha(mod, i) {
@@ -661,9 +661,8 @@
       </div></details>`;
   }
   function viewTrilha() {
-    return `${viewPlanoHoje()}
-      ${viewRetomada()}
-      <div class="es-chips up-atalhos"><button class="es-chip" data-es="exsub" data-v="praticar">Praticar</button><button class="es-chip" data-es="exsub" data-v="atividades">Atividades</button><button class="es-chip" data-es="todas-aulas">Todas as aulas</button></div>
+    return `${viewRetomada()}
+      ${viewPlanoHoje()}
       ${C.modulos.map(viewModuloTrilha).join('')}
       ${viewBackup()}`;
   }
@@ -863,10 +862,8 @@
   }
   function viewPlanoHoje() {
     const h = S.hoje, ativo = h && h.data === today() && PLANO_DIA[h.modo];
-    if (!ativo) return `<section class="es-card up-hoje"><h2 class="es-h2">Hoje</h2>
-      <div class="es-row"><button class="es-btn es-primary" data-es="hoje-modo" data-v="3h">Continuar meus estudos</button>
-        <button class="es-btn es-ghost" data-es="hoje-modo" data-v="1h">Tenho menos tempo hoje</button></div>
-      <p class="es-muted">Cerca de 3 horas, ou 1 hora. Os tempos são referência, não obrigação.</p>${avisoCopia()}</section>`;
+    if (!ativo) return `<section class="es-card up-hoje"><div class="es-row es-between"><h2 class="es-h2">Plano de hoje</h2>
+      <div class="es-row"><button class="es-chip" data-es="hoje-modo" data-v="3h">3 horas</button><button class="es-chip" data-es="hoje-modo" data-v="1h">1 hora</button></div></div>${avisoCopia()}</section>`;
     const blocos = PLANO_DIA[h.modo], feitos = new Set(h.feitos), cod = unidadeDoDia();
     const devU = revisoesDevidas().length, devC = cartoesDevidos();
     const detalhe = { revisar: devU ? `${devU} revisão${devU > 1 ? 'ões' : ''} de unidade devida${devU > 1 ? 's' : ''}.` : devC ? `${devC} cartão${devC > 1 ? 'ões' : ''} para revisar.` : 'Nada vencido: recorde a última aula sem consultar.',
@@ -886,10 +883,11 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const viewBackup = () => `<div class="es-card"><h2 class="es-h2">Cópia dos seus estudos</h2><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
+  let copiaAberta = false;
+  const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
     <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p>
-    ${window.UPConta ? window.UPConta.html() : ''}</div>`;
+    ${window.UPConta ? window.UPConta.html() : ''}</details>`;
 
   // ---------------------------------------------------------------- IDIOMAS: cartões extras na aba Aulas de Idiomas
   function minutosSemana(lang) {
@@ -1027,6 +1025,8 @@
   document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.esTab === 'trilha') S.unAberta = ''; irPara(b.dataset.esTab); }));
   const main = document.getElementById('main-content');
   new MutationObserver(() => injetarIdiomas()).observe(main, { childList: true });
+  // O bloco Cópia e Conta fica aberto entre as renderizações (o fluxo da Conta renderiza a cada passo).
+  main.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('up-copia-conta')) copiaAberta = e.target.open; }, true);
   main.addEventListener('click', e => {
     const ei = e.target.closest('[data-esi]');
     if (ei && ei.dataset.esi === 'add-min') {

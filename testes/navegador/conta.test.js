@@ -47,7 +47,8 @@ async function aparelho(nav, srv, env, w, inicial) {
   return { ctx, p, erros, externos, impressao };
 }
 const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
-async function botao(p, acao) { await p.click(`#up-conta [data-conta="${acao}"]`); }
+const abrirCopia = p => p.evaluate(() => { const d = document.querySelector('.up-copia-conta'); if (d && !d.open) d.open = true; });
+async function botao(p, acao) { await abrirCopia(p); await p.click(`#up-conta [data-conta="${acao}"]`); }
 async function esperarMeta(p, cond) { await p.waitForFunction(c => { const m = JSON.parse(localStorage.getItem('up_conta_v1') || '{}'); return new Function('m', 'return ' + c)(m); }, cond, { timeout: 20000 }); }
 
 test('conta: criar no celular, entrar no PC, receber os estudos cifrados e juntar; código errado não lê nada', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
