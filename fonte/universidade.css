@@ -182,3 +182,24 @@ body {background:#eaeef6;color:#192039}
    Toques passam através dele (pointer-events: none), então a navegação continua funcionando. */
 body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:calc(3.75rem + env(safe-area-inset-bottom,0px));
   padding:.5rem 1rem max(.5rem,env(safe-area-inset-bottom,0px));border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:center}
+
+/* PC e site (19/12/2026): em tela larga a navegação vira uma barra lateral fixa e o
+   conteúdo ganha largura de leitura. Celular continua igual. Só aparência, sem lógica. */
+@media (min-width:1024px) {
+  body {background:#eef0f7}
+  body {padding-left:220px}
+  #app-shell {max-width:820px !important;padding-bottom:24px !important;box-shadow:none;background:transparent}
+  #app-shell>header {position:sticky;top:0;z-index:30;background:#ffffffeb;backdrop-filter:blur(8px);border-radius:0 0 18px 18px}
+  #main-content {padding:24px 28px 48px}
+  #es-nav,#lang-nav {left:0 !important;top:0;bottom:0 !important;transform:none !important;width:220px !important;max-width:none !important;
+    padding:96px 12px 24px !important;border-top:0 !important;border-right:1px solid #e3e6f0;box-shadow:none !important;background:#fff !important}
+  #es-nav>div,#lang-nav>div {display:flex !important;flex-direction:column;gap:6px !important}
+  #es-nav .es-nav-btn,#lang-nav .nav-btn {flex-direction:row !important;justify-content:flex-start;gap:12px !important;
+    min-height:46px;padding:0 14px;border-radius:12px;font-size:15px !important;font-weight:600;letter-spacing:0 !important}
+  #es-nav .es-nav-btn span,#lang-nav .nav-btn span {font-size:15px !important}
+  #es-nav .es-nav-btn:hover,#lang-nav .nav-btn:hover {background:#f3f4fb}
+  #es-nav .es-nav-btn i,#lang-nav .nav-btn i {margin:0 !important}
+}
+@media (min-width:1024px) and (hover:hover) {
+  #main-content button,#main-content a {transition:background-color .15s,box-shadow .15s}
+}

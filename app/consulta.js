@@ -62,6 +62,7 @@
       .caixa .linha{padding:6px 0 0;flex-wrap:wrap}
       code{font-size:12px;overflow-wrap:anywhere;user-select:all}
       @media(max-width:359px){#abrir{right:6px;width:44px;height:44px;bottom:calc(10px + max(0px,env(safe-area-inset-bottom) - 6px))}}
+      @media(min-width:1024px){#abrir{right:32px;bottom:32px;width:56px;height:56px;font-size:26px}}
       [hidden]{display:none!important}
     </style>
     <button id="abrir" aria-label="Abrir QUANTUM" aria-haspopup="dialog">Q</button>
