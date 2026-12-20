@@ -258,6 +258,24 @@
     const sig = await crypto.subtle.sign({ name:'ECDSA', hash:'SHA-256' }, guardada.privada, new TextEncoder().encode(texto));
     return 'QP2 ' + p.publica + '.' + segundos + '.' + nonce + '.' + b64url(sig);
   }
+  // P5 (20/12/2026): a cópia central (app/conta.js) usa a MESMA ponte e a mesma assinatura do aparelho, só no
+  // caminho /v1/cofre. Nada mais da ponte fica exposto; o conteúdo chega aqui já cifrado.
+  Object.defineProperty(window, 'UPPonte', { value: Object.freeze({
+    configurada: () => !!lerPonte(),
+    cofre: async (metodo, corpo) => {
+      const p = lerPonte();
+      if (!p) throw new Error('sem_ponte');
+      if (metodo !== 'GET' && metodo !== 'POST') throw new Error('metodo');
+      const bruto = metodo === 'POST' ? JSON.stringify(corpo) : '';
+      const controle = new AbortController(), relogio = setTimeout(() => controle.abort(), 30000);
+      try {
+        const r = await fetch(p.url + '/v1/cofre', { method: metodo, signal: controle.signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
+          headers: Object.assign({ authorization: await assinar(p, metodo, '/v1/cofre', bruto) }, metodo === 'POST' ? { 'content-type': 'application/json' } : {}),
+          body: metodo === 'POST' ? bruto : undefined });
+        let dados = null; try { dados = await r.json(); } catch (e) {}
+        return { status: r.status, dados };
+      } finally { clearTimeout(relogio); }
+    } }), writable: false, configurable: false });
   async function mostrarConfig() {
     const p = lerPonte();
     get('#cfg').hidden = false;

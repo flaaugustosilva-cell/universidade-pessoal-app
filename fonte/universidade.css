@@ -224,3 +224,7 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-mod-cad {background:#fff;border-radius:16px;padding:0 14px}
 .up-voltar {margin:0 0 4px}
 .up-tu .es-mrow {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+/* Conta QUANTUM (P5) */
+.up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
+.up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
+[data-conta-msg="erro"] {color:#9f1239}
