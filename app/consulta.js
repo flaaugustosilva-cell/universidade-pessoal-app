@@ -49,6 +49,7 @@
       #onde{margin:8px 12px 0;font-size:13px;color:#4a5878}
       #log{height:clamp(112px,30dvh,300px);overflow:auto;background:#f1f5fb;padding:12px;overscroll-behavior:contain}
       p{padding:11px;margin:0 0 8px;border-radius:14px;background:white;overflow-wrap:anywhere;white-space:pre-line}
+      .ouvir{margin:-4px 0 8px;font-size:13px;padding:4px 10px;background:#eef2ff;border-color:#c7d2fe;color:#302d72}
       .eu{margin-left:26px;background:#d6f6ed}
       .ia{border-left:4px solid #0f937e}
       .aviso{background:#fff4d6}
@@ -142,13 +143,37 @@
     if (pos < fonte.length) p.append(document.createTextNode(fonte.slice(pos)));
   }
 
+  // P8a (20/12/2026): ouvir a resposta em voz alta, com a voz do próprio aparelho (speechSynthesis: nada sai do
+  // aparelho, sem microfone). Um toque fala, outro para; fechar o Q, nova pergunta ou nova conversa param a fala.
+  const voz = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
+  let falando = null;
+  function calar() { if (voz && (voz.speaking || voz.pending)) voz.cancel(); if (falando) { falando.setAttribute('aria-pressed', 'false'); falando.textContent = '🔊 Ouvir'; } falando = null; }
+  function botaoOuvir(texto) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ouvir'; b.textContent = '🔊 Ouvir'; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      if (falando === b) return calar();
+      calar();
+      const u = new SpeechSynthesisUtterance(texto.replace(/[*_#`]/g, ''));
+      u.lang = 'pt-BR'; u.rate = 1;
+      const pt = voz.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang)) || voz.getVoices().find(v => /^pt/i.test(v.lang));
+      if (pt) u.voice = pt;
+      u.onend = u.onerror = () => { if (falando === b) calar(); };
+      falando = b; b.setAttribute('aria-pressed', 'true'); b.textContent = '⏹ Parar';
+      voz.speak(u);
+    };
+    return b;
+  }
   function mostrar(texto, classe='') {
+    if (classe === 'eu') calar(); // nova pergunta: para a fala anterior
     const p = document.createElement('p');
     if (classe === 'ia') formatarIA(p, texto);
     else p.textContent = texto;  // nunca HTML: o texto entra sempre como texto puro
     if (classe) p.className = classe;
+
     log.append(p);
-    if (log.children.length > 60) log.firstChild.remove();
+    if (voz && classe !== 'eu' && classe !== 'aviso' && texto.length > 20) log.append(botaoOuvir(texto)); // fora do parágrafo: o texto fica igual
+    while (log.children.length > 60) log.firstChild.remove();
     log.scrollTop = log.scrollHeight;
   }
 
@@ -428,7 +453,8 @@
     if (!log.children.length) mostrar('Digite uma dúvida para buscar nas aulas ou escolha uma aula para revisar. Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
   };
-  get('#fechar').onclick = () => { if (emCurso) emCurso.abort(); tela.close(); };
+  tela.addEventListener('close', calar);
+  get('#fechar').onclick = () => { calar(); if (emCurso) emCurso.abort(); tela.close(); };
   get('#modoAulas').onclick = () => ajustarModo('aulas');
   get('#modoIA').onclick = () => ajustarModo('ia');
   get('#ajustes').onclick = () => mostrarConfig();
@@ -519,7 +545,7 @@
     mostrar('A IA foi desligada neste aparelho. Para cortar também na ponte, tire a impressão da variável TOKENS_SHA256.');
     ajustarModo('aulas');
   };
-  get('#nova').onclick = () => { reiniciar(); mostrar('Nova conversa: a IA não lembra das mensagens anteriores.'); };
+  get('#nova').onclick = () => { calar(); reiniciar(); mostrar('Nova conversa: a IA não lembra das mensagens anteriores.'); };
   get('#trecho').onclick = () => prepararIA('Explique este trecho de forma clara.', selecao, 'trecho');
   get('#explicar').onclick = () => prepararIA('Explique a ideia central desta aula.', null, 'explicar');
   get('#cfgVer').onclick = () => {
