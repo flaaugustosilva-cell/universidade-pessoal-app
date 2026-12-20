@@ -221,7 +221,7 @@ test('recuperação incompleta que não pode ser desfeita: aviso simples e nenhu
   await p.evaluate(async () => {
     const espera = () => new Promise(r => setTimeout(r, 60));
     const clica = s => { const e = document.querySelector(s); if (e) e.click(); };
-    for (const t of ['exercicios', 'aulas', 'materiais', 'caderno']) { clica(`#es-nav [data-es-tab="${t}"]`); await espera(); }
+    for (const t of ['exercicios', 'aulas', 'materiais', 'caderno']) { window.__universidade.irPara(t === 'caderno' ? 'trilha' : t); await espera(); }
     clica('#mode-switch [data-mode="idiomas"]'); await espera();
     for (const t of ['trilha', 'vocab', 'lessons']) { clica(`#lang-nav [data-tab="${t}"]`); await espera(); }
     clica('[data-rc="marca"]'); await espera();

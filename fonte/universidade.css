@@ -203,3 +203,24 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 @media (min-width:1024px) and (hover:hover) {
   #main-content button,#main-content a {transition:background-color .15s,box-shadow .15s}
 }
+
+/* Trilha de Aprendizagem (P2, 20/12/2026): módulos em divisões visuais iguais às de Idiomas; unidades recolhíveis. */
+.up-atalhos {margin:2px 0 4px}
+.up-mod {display:block}
+.up-mod-cab {list-style:none;cursor:pointer;border-radius:18px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;gap:2px;background:linear-gradient(135deg,#4f46e5,#0d9488)}
+.up-mod-cab::-webkit-details-marker {display:none}
+.up-mod-cab small {font-size:12px;font-weight:800;letter-spacing:.06em;opacity:.9;text-transform:uppercase}
+.up-mod-cab b {font-size:17px;line-height:1.25}
+.up-mod-cab span {font-size:12px;opacity:.9}
+.up-mod:not([open]) .up-mod-cab {background:linear-gradient(135deg,#64748b,#475569)}
+.up-mod-corpo {display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}
+.up-tu {background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:0 14px}
+.up-tu>summary {list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 0;font-size:15px;font-weight:600;line-height:1.35}
+.up-tu>summary::-webkit-details-marker {display:none}
+.up-tu-tit small {display:block;font-size:12px;font-weight:400;color:#596782;margin-top:3px}
+.up-tu-corpo {display:flex;flex-direction:column;gap:10px;padding:0 0 14px;border-top:1px solid #edf0f7;padding-top:12px}
+.up-tu-h {font-size:13px;font-weight:700;color:#334155;margin:4px 0 0}
+.up-tu-bts {display:flex;flex-wrap:wrap;gap:6px}
+.up-mod-cad {background:#fff;border-radius:16px;padding:0 14px}
+.up-voltar {margin:0 0 4px}
+.up-tu .es-mrow {display:flex;flex-direction:column;align-items:flex-start;gap:8px}

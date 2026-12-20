@@ -144,11 +144,9 @@ rep('<nav class="fixed bottom-0', '<nav id="lang-nav" class="fixed bottom-0')
 
 ES_NAV = '''
     <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
-      <div class="grid grid-cols-5 gap-1">
+      <div class="grid grid-cols-3 gap-1">
         <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-es-tab="caderno" class="es-nav-btn"><i data-lucide="notebook-pen" class="w-5 h-5 mb-0.5"></i><span>Caderno</span></button>
-        <button type="button" data-es-tab="exercicios" class="es-nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Exercícios</span></button>
-        <button type="button" data-es-tab="aulas" class="es-nav-btn"><i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i><span>Aulas</span></button>
+        <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
         <button type="button" data-es-tab="materiais" class="es-nav-btn"><i data-lucide="library" class="w-5 h-5 mb-0.5"></i><span>Biblioteca</span></button>
       </div>
     </nav>

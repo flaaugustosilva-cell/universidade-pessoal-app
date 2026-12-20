@@ -31,7 +31,7 @@ test('Q2.0: M01.U03 — Lógica e argumentação aberta em Aulas aparece no Q e 
   try {
     nav = await chromium.launch();
     const { p, externos } = await abrir(nav, srv);
-    await p.click('[data-es-tab="aulas"]');
+    await p.evaluate(() => window.__universidade.irPara('aulas'));
     const idx = await p.locator('[data-es="escolher-aula"] option').evaluateAll(os => os.findIndex(o => o.textContent.startsWith('M01.U03')));
     assert.ok(idx >= 0, 'M01.U03 existe nas Aulas');
     await p.selectOption('[data-es="escolher-aula"]', { index: idx });
@@ -53,9 +53,9 @@ test('Q2.0: Caderno, Exercícios, Biblioteca e Idiomas', async () => {
     nav = await chromium.launch();
     const { p, externos } = await abrir(nav, srv);
     const antesTudo = await tudo(p);
-    await p.click('[data-es-tab="caderno"]');
+    await p.click('[data-es-tab="trilha"]');
     assert.match((await onde(p)).t, /^Você está em: Caderno/);
-    await p.click('[data-es-tab="exercicios"]');
+    await p.evaluate(() => window.__universidade.irPara('exercicios'));
     assert.match((await onde(p)).t, /^Você está em: Exercícios › /);
     await p.click('[data-es-tab="materiais"]');
     assert.match((await onde(p)).t, /^Você está em: Biblioteca/);

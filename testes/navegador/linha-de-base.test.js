@@ -79,6 +79,8 @@ async function percorrer(p) {
         }
       }
     }
+    // Telas internas (abertas a partir da Trilha desde o P2): também precisam preservar tudo.
+    for (const t of ['percurso', 'caderno', 'exercicios', 'aulas']) { if (window.__universidade.irPara) { window.__universidade.irPara(t); await espera(); visitadas.push(t); } }
     return visitadas;
   });
 }

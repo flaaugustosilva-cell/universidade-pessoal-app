@@ -342,6 +342,27 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 @media (min-width:1024px) and (hover:hover) {
   #main-content button,#main-content a {transition:background-color .15s,box-shadow .15s}
 }
+
+/* Trilha de Aprendizagem (P2, 20/12/2026): módulos em divisões visuais iguais às de Idiomas; unidades recolhíveis. */
+.up-atalhos {margin:2px 0 4px}
+.up-mod {display:block}
+.up-mod-cab {list-style:none;cursor:pointer;border-radius:18px;padding:14px 16px;color:#fff;display:flex;flex-direction:column;gap:2px;background:linear-gradient(135deg,#4f46e5,#0d9488)}
+.up-mod-cab::-webkit-details-marker {display:none}
+.up-mod-cab small {font-size:12px;font-weight:800;letter-spacing:.06em;opacity:.9;text-transform:uppercase}
+.up-mod-cab b {font-size:17px;line-height:1.25}
+.up-mod-cab span {font-size:12px;opacity:.9}
+.up-mod:not([open]) .up-mod-cab {background:linear-gradient(135deg,#64748b,#475569)}
+.up-mod-corpo {display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}
+.up-tu {background:#fff;border:1px solid #e6e9f2;border-radius:16px;padding:0 14px}
+.up-tu>summary {list-style:none;cursor:pointer;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 0;font-size:15px;font-weight:600;line-height:1.35}
+.up-tu>summary::-webkit-details-marker {display:none}
+.up-tu-tit small {display:block;font-size:12px;font-weight:400;color:#596782;margin-top:3px}
+.up-tu-corpo {display:flex;flex-direction:column;gap:10px;padding:0 0 14px;border-top:1px solid #edf0f7;padding-top:12px}
+.up-tu-h {font-size:13px;font-weight:700;color:#334155;margin:4px 0 0}
+.up-tu-bts {display:flex;flex-wrap:wrap;gap:6px}
+.up-mod-cad {background:#fff;border-radius:16px;padding:0 14px}
+.up-voltar {margin:0 0 4px}
+.up-tu .es-mrow {display:flex;flex-direction:column;align-items:flex-start;gap:8px}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -356,6 +377,7 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     .tl-caminho { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
     .tl-unid { display: flex; flex-direction: column; gap: 14px; }
     .tl-banner { border-radius: 18px; padding: 14px 16px; color: #fff; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(135deg, #4f46e5, #0d9488); }
+    .tl-mod { font-size: 15px; font-weight: 800; color: #1e293b; margin: 18px 4px 2px; display: flex; flex-direction: column; } .tl-mod small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
     .tl-banner.zh { background: linear-gradient(135deg, #be123c, #d97706); }
     .tl-banner small { font-size: 12px; font-weight: 800; letter-spacing: .06em; opacity: .9; } .tl-banner b { font-size: 17px; line-height: 1.25; } .tl-banner span { font-size: 12px; opacity: .9; }
     .tl-nos { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; }
@@ -574,11 +596,9 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     </nav>
 
     <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
-      <div class="grid grid-cols-5 gap-1">
+      <div class="grid grid-cols-3 gap-1">
         <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-es-tab="caderno" class="es-nav-btn"><i data-lucide="notebook-pen" class="w-5 h-5 mb-0.5"></i><span>Caderno</span></button>
-        <button type="button" data-es-tab="exercicios" class="es-nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Exercícios</span></button>
-        <button type="button" data-es-tab="aulas" class="es-nav-btn"><i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i><span>Aulas</span></button>
+        <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
         <button type="button" data-es-tab="materiais" class="es-nav-btn"><i data-lucide="library" class="w-5 h-5 mb-0.5"></i><span>Biblioteca</span></button>
       </div>
     </nav>
@@ -2150,13 +2170,13 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
   <script src="dados/recomendacoes.js?v=ee8f685d26"></script>
   <script src="app/pronuncia.js?v=219d71a5bc"></script>
   <script src="app/escrita.js?v=b1e3a3117b"></script>
-  <script src="app/trilha.js?v=5a1fee26e3"></script>
+  <script src="app/trilha.js?v=f2d03bf13f"></script>
   <script src="app/revisar.js?v=94306e0c58"></script>
   <script src="app/recomendacoes.js?v=d87d9a3764"></script>
   <script src="app/libras.js?v=2c7d33d1e1"></script>
   <script src="app/materiais.js?v=022a734e88"></script>
-  <script src="app/percurso.js?v=9042297ab7"></script>
-  <script src="app/universidade.js?v=eb38a3cb6a"></script>
+  <script src="app/percurso.js?v=1625228c4f"></script>
+  <script src="app/universidade.js?v=d6098a822c"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta.js?v=53e253fcf9"></script>
 </body>

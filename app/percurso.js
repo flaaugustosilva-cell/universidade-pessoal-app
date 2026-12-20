@@ -479,8 +479,8 @@
       const val = id => { const x = g.document.getElementById(id); return x ? x.value : ''; };
       const p = porCod(S.pcUn);
       const ir = (cod, passo) => { S.pcUn = cod; S.pcPasso = passo || ''; ctx.save(); ctx.render(); g.scrollTo && g.scrollTo(0, 0); };
-      if (a === 'pc-continuar') { const c = continuar(); S.tab = 'trilha'; ir(c.cod, c.passo); return true; }
-      if (a === 'pc-abrir') { S.tab = 'trilha'; ir(v, el.dataset.p || ''); return true; }
+      if (a === 'pc-continuar') { const c = continuar(); S.tab = 'percurso'; ir(c.cod, c.passo); return true; }
+      if (a === 'pc-abrir') { S.tab = 'percurso'; ir(v, el.dataset.p || ''); return true; }
       if (a === 'pc-voltar') { ir(S.pcUn, ''); return true; }
       if (a === 'pc-seguir') {
         // Só o percurso oficial, com devolutiva registrada, avança a unidade ativa. O piloto nunca avança.

@@ -210,7 +210,7 @@ test('Q2.1: em "Revisar (sem consultar)" a IA fica pausada e nada é enviado', a
     nav = await chromium.launch();
     const { p, pedidos } = await abrir(nav, srv);
     await p.locator('#up-q #fechar').click();
-    await p.click('[data-es-tab="exercicios"]');
+    await p.evaluate(() => window.__universidade.irPara('exercicios'));
     await p.click('[data-es="exsub"][data-v="revisar"]');
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await perguntar(p, 'Qual é a resposta?');
@@ -220,7 +220,7 @@ test('Q2.1: em "Revisar (sem consultar)" a IA fica pausada e nada é enviado', a
     assert.equal(pedidos.length, 0);
     // Saindo da avaliação, a IA volta.
     await p.locator('#up-q #fechar').click();
-    await p.click('[data-es-tab="aulas"]');
+    await p.evaluate(() => window.__universidade.irPara('aulas'));
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await perguntar(p, 'Agora sim');
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);
