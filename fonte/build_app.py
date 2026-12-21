@@ -20,6 +20,7 @@ Entrada:
   app/backup.js             backup integral e restauração segura (desfaz restauração interrompida ao abrir)
   dados/ids-legado.js       tabela congelada IDs antigos → permanentes
   dados/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
+  app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo botão Q)
   app/universidade.js       lógica da área Universidade
 Saída:
   index.html
@@ -416,11 +417,11 @@ rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
-rep('</body>', script('app/consulta.js') + '</body>')
+rep('</body>', script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
 # Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
+assets = ['./app/consulta-aulas.js', './app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
           './dados/curriculo.js', './dados/documentos.js', './dados/situacao.js', './dados/complementos.js', './dados/caderno.js', './dados/unidades/_registro.js', './dados/pronuncia.js', './dados/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
           './dados/materiais-decisoes.js', './app/materiais.js', './app/percurso.js', './app/conta.js'] \
          + [f'./dados/unidades/{p.name}' for p in unidades] + [f'./dados/percursos/{p.name}' for p in percursos]

@@ -1,5 +1,15 @@
 # Histórico de mudanças
 
+## Botão Q · pergunte a todas as aulas (21/12/2026)
+
+- No modo **Minhas aulas**, a tela fica só com a pergunta e **Enviar**. Resumo, "Me pergunte" e pistas continuam, atrás de
+  **Revisar uma aula**.
+- A resposta usa todo o conteúdo do app: unidades, caderno e currículo. Mostra o trecho principal, complementos e
+  ligações com outras unidades, sempre com a origem. Os trechos são copiados; nada é gerado. Sem rede e sem gravar nada.
+- Unidade nova em `dados/unidades/` entra sozinha na consulta.
+- Se nenhuma aula explica o assunto, o Q diz isso; se ele está no currículo, mostra onde.
+- Durante **Revisar (sem consultar)**, a consulta não mostra respostas de perguntas e exercícios.
+
 ## Trilha da Universidade e Biblioteca organizada (Etapa 03, 19/12/2026)
 
 **Ajustes antes do merge (revisão de 19/12):** unidade ativa só M01.U01 (as demais em Próximas, acompanhando o progresso);

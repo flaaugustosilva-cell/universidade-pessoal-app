@@ -1,5 +1,5 @@
 // Botão Q. Dois modos:
-// - "Aulas": consulta só ao material das aulas distribuído com a página. Sem rede e sem gravar nada.
+// - "Aulas": pergunta a todo o material distribuído com a página (app/consulta-aulas.js). Sem rede e sem gravar nada.
 // - "IA" (Q1, opcional): conversa com IA generativa pela ponte privada do estudante (Cloudflare -> Groq).
 //   Só funciona depois de configurada neste aparelho. Cada envio mostra antes o que vai sair; nada do
 //   progresso, das respostas ou das anotações vai junto. A conversa fica só na memória da página.
@@ -118,8 +118,8 @@
         <p>Para virar texto, o navegador envia o áudio da sua fala ao serviço de voz dele (no Android, o Google). Só enquanto o 🎤 estiver ligado; o app não grava áudio. O texto aparece no campo para você conferir antes de enviar.</p>
         <div class="linha"><button id="micOk" type="button">Entendi, usar o microfone</button><button id="micNao" type="button">Agora não</button></div>
       </div>
-      <nav id="acoes"><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
-      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="paraPC" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>💻</button><button id="buscar">Buscar</button><button id="parar" type="button" hidden>Parar</button></form>
+      <nav id="acoes"><button id="mais" type="button" aria-expanded="false">Revisar uma aula</button><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
+      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="paraPC" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>💻</button><button id="buscar">Enviar</button><button id="parar" type="button" hidden>Parar</button></form>
     </dialog>`;
   const get = s => ui.querySelector(s);
   const tela = get('dialog'), log = get('#log'), escolha = get('#aula'), campo = get('#campo');
@@ -207,28 +207,31 @@
   }
 
   // ------------------------------------------------------------------ modo Aulas (sem rede)
-  function termos(texto) {
-    const palavras = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/);
-    return new Set(palavras.filter(x => x.length > 2 && !['como','que','por','uma','qual','das','dos','para','sao','sobre','explique','isso','tem','com','mais'].includes(x))
-      .map(x => x.length > 4 ? x.replace(/s$/,'') : x));
+  // O índice é montado na primeira pergunta, com o que a página já carregou.
+  let indice = null;
+  const deOnde = b => b.origem === 'aula' ? 'Aula '+b.u : b.origem === 'caderno' ? 'Caderno'+(b.u ? ' · '+b.u : '') : 'Currículo · '+b.u;
+  function linha(b) {
+    if (b.tipo === 'futura') return 'O currículo cita isso em “'+b.t+'”, que você ainda não estudou. ('+deOnde(b)+')';
+    const titulo = b.t && b.tipo !== 'autor' && b.tipo !== 'ligacao' ? b.t+': ' : '';
+    return (b.tipo === 'exemplo' ? 'Exercício: '+b.q+'\n' : titulo)+b.x+' ('+deOnde(b)+')';
   }
   function responderLocal(texto, eco=true) {
     if (eco) mostrar(texto,'eu');
-    const busca = [...termos(texto)];
-    let melhor = 0, trecho, indice;
-    const ordem = [escolha.selectedIndex,...aulas.map((_,i)=>i).filter(i=>i!==escolha.selectedIndex)];
-    for (const i of ordem) {
-      const a = aulas[i];
-      for (const frase of [...a.pontos,a.ideia]) {
-        const palavras = termos(frase);
-        const nota = busca.filter(x => palavras.has(x)).length;
-        if (nota > melhor) { melhor = nota; trecho = frase; indice = i; }
-      }
-    }
-    if (!melhor) return mostrar('Não encontrei esse assunto nas aulas. Tente “percepção”, “crença” ou “Popper”.');
-    escolha.selectedIndex = indice;
-    pista = pergunta = 0;
-    mostrar(atual().codigo+' · '+atual().titulo+'\n'+trecho);
+    const Q = window.UPConsultaAulas;
+    if (!Q) return mostrar('A consulta às aulas não carregou. Recarregue a página.','aviso');
+    indice ||= Q.preparar(Q.montar({ unidades: window.UP_UNIDADES_LISTA, caderno: window.UP_CADERNO, curriculo: window.UP_CURRICULO, complementos: window.UP_COMPLEMENTOS }));
+    const r = Q.consultar(indice, texto, { semRespostas: emAvaliacao }), partes = [];
+    if (r.principal) partes.push(linha(r.principal));
+    else partes.push(r.tipo === 'futura' ? 'Suas aulas ainda não explicam isso.' : 'Não encontrei isso nas suas aulas.');
+    if (r.perto) partes.push('O mais perto que achei\n• '+linha(r.perto));
+    if (r.mais.length) partes.push('Veja também\n'+r.mais.map(b => '• '+linha(b)).join('\n'));
+    if (r.ligacoes.length) partes.push((r.principal ? 'Ligações\n' : '')+r.ligacoes.map(b => '• '+linha(b)).join('\n'));
+    const i = r.principal ? aulas.findIndex(a => a.codigo === r.principal.u) : -1;
+    if (i >= 0 && i !== escolha.selectedIndex) { escolha.selectedIndex = i; pista = pergunta = 0; }
+    mostrar(partes.join('\n\n'));
+    // Resposta comprida: a tela fica no começo dela, não no fim.
+    const inicio = [...log.querySelectorAll('.eu')].pop();
+    if (inicio) log.scrollTop += inicio.getBoundingClientRect().top - log.getBoundingClientRect().top - 8;
   }
 
   // ------------------------------------------------------------------ modo IA (ponte privada, opcional)
@@ -334,6 +337,12 @@
     if (!mesmaPonte(p, atual) || !!atual.autorizado === sim) return;
     localStorage.setItem(CHAVE_PONTE, JSON.stringify({ url: atual.url, publica: atual.publica, autorizado: sim }));
   }
+  // Modo Aulas: só a pergunta e Enviar. Resumo, perguntas e pistas de uma aula ficam atrás de "Revisar uma aula".
+  function ajustarMais(aberto) {
+    get('#mais').setAttribute('aria-expanded', String(aberto));
+    for (const id of ['#resumo','#quiz','#pista']) get(id).hidden = !aberto;
+    escolha.hidden = modo !== 'ia' && !aberto;
+  }
   function ajustarModo(novo) {
     if (novo !== modo) reiniciar();
     modo = novo;
@@ -342,7 +351,8 @@
     get('#modoIA').setAttribute('aria-pressed', String(ia));
     get('#sub').textContent = ia ? 'IA pela sua ponte privada' : 'Consulta local às aulas';
     get('#acoes').hidden = ia;
-    get('#buscar').textContent = ia ? 'Perguntar' : 'Buscar';
+    ajustarMais(false);
+    get('#buscar').textContent = ia ? 'Perguntar' : 'Enviar';
     const configurada = !!lerPonte();
     get('#iaOpcoes').hidden = !(ia && configurada);
     get('#trecho').hidden = !(ia && configurada && selecao);
@@ -505,7 +515,7 @@
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
-    if (!log.children.length) mostrar('Digite uma dúvida para buscar nas aulas ou escolha uma aula para revisar. Ao recarregar, a conversa desaparece.');
+    if (!log.children.length) mostrar('Pergunte algo das suas aulas. Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
   };
   tela.addEventListener('close', calar);
@@ -683,6 +693,7 @@
     campo.blur();
     if (modo === 'ia' && lerPonte()) prepararIA(texto); else responderLocal(texto);
   };
+  get('#mais').onclick = () => ajustarMais(get('#mais').getAttribute('aria-expanded') !== 'true');
   get('#resumo').onclick = () => mostrar(atual().codigo+' · '+atual().ideia);
   escolha.onchange = () => { pista = pergunta = 0; if (modo === 'aulas') get('#resumo').click(); };
   get('#quiz').onclick = () => mostrar(atual().codigo+' · '+atual().perguntas[pergunta++ % atual().perguntas.length].q);
