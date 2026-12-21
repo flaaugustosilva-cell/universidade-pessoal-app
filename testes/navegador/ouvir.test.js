@@ -22,6 +22,7 @@ test('Q: "Ouvir" fala a resposta em pt-BR, um segundo toque para, e fechar o Q p
     });
     await p.goto(srv.url);
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await p.locator('#up-q #mais').click();
     await p.locator('#up-q #resumo').click();
     const ouvir = p.locator('#up-q .ouvir').last();
     await ouvir.click();
