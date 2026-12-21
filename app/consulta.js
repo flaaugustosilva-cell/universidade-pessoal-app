@@ -119,7 +119,7 @@
         <div class="linha"><button id="micOk" type="button">Entendi, usar o microfone</button><button id="micNao" type="button">Agora não</button></div>
       </div>
       <nav id="acoes"><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
-      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="buscar">Buscar</button><button id="parar" type="button" hidden>Parar</button></form>
+      <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="paraPC" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>💻</button><button id="buscar">Buscar</button><button id="parar" type="button" hidden>Parar</button></form>
     </dialog>`;
   const get = s => ui.querySelector(s);
   const tela = get('dialog'), log = get('#log'), escolha = get('#aula'), campo = get('#campo');
@@ -130,7 +130,7 @@
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null, emAvaliacao = false;
   // P7 (20/12/2026): uma imagem para a PRÓXIMA pergunta. Reduzida aqui (lado maior até 1024 px, JPEG), vai só
   // naquele pedido e é descartada logo depois: não entra no histórico, no backup nem em nada salvo no aparelho.
-  let imagemAnexada = null;
+  let imagemAnexada = null, atualizarParaPC = null;
   const IMAGEM_MAX = 390000;
   async function reduzirImagem(arquivo) {
     const bmp = await createImageBitmap(arquivo);
@@ -291,20 +291,23 @@
   // caminho /v1/cofre. Nada mais da ponte fica exposto; o conteúdo chega aqui já cifrado.
   Object.defineProperty(window, 'UPPonte', { value: Object.freeze({
     configurada: () => !!lerPonte(),
-    cofre: async (metodo, corpo) => {
-      const p = lerPonte();
-      if (!p) throw new Error('sem_ponte');
-      if (metodo !== 'GET' && metodo !== 'POST') throw new Error('metodo');
-      const bruto = metodo === 'POST' ? JSON.stringify(corpo) : '';
-      const controle = new AbortController(), relogio = setTimeout(() => controle.abort(), 30000);
-      try {
-        const r = await fetch(p.url + '/v1/cofre', { method: metodo, signal: controle.signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
-          headers: Object.assign({ authorization: await assinar(p, metodo, '/v1/cofre', bruto) }, metodo === 'POST' ? { 'content-type': 'application/json' } : {}),
-          body: metodo === 'POST' ? bruto : undefined });
-        let dados = null; try { dados = await r.json(); } catch (e) {}
-        return { status: r.status, dados };
-      } finally { clearTimeout(relogio); }
-    } }), writable: false, configurable: false });
+    cofre: (metodo, corpo) => chamarConta('/v1/cofre', metodo, corpo),
+    // P11 (21/12/2026): só PEDIR (POST); ler e apagar a fila é coisa do PC.
+    fila: dados => chamarConta('/v1/fila', 'POST', { acao: 'pedir', dados }) }), writable: false, configurable: false });
+  async function chamarConta(caminho, metodo, corpo) {
+    const p = lerPonte();
+    if (!p) throw new Error('sem_ponte');
+    if (metodo !== 'GET' && metodo !== 'POST') throw new Error('metodo');
+    const bruto = metodo === 'POST' ? JSON.stringify(corpo) : '';
+    const controle = new AbortController(), relogio = setTimeout(() => controle.abort(), 30000);
+    try {
+      const r = await fetch(p.url + caminho, { method: metodo, signal: controle.signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
+        headers: Object.assign({ authorization: await assinar(p, metodo, caminho, bruto) }, metodo === 'POST' ? { 'content-type': 'application/json' } : {}),
+        body: metodo === 'POST' ? bruto : undefined });
+      let dados = null; try { dados = await r.json(); } catch (e) {}
+      return { status: r.status, dados };
+    } finally { clearTimeout(relogio); }
+  }
   async function mostrarConfig() {
     const p = lerPonte();
     get('#cfg').hidden = false;
@@ -498,6 +501,7 @@
   get('#abrir').onclick = () => {
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
     lerContexto();
+    if (typeof atualizarParaPC === 'function') atualizarParaPC();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
@@ -605,6 +609,25 @@
     get('#cfgVer').setAttribute('aria-expanded', String(abrir));
   };
   get('#enviar').onclick = () => enviarIA();
+  // P11 (21/12/2026, aprovado pelo Flavio): deixa um pedido curto para o QUANTUM do PC. Vai cifrado com a chave da
+  // conta; no PC, o comando "fila" mostra o pedido e nada é feito sem o "sim" do Flavio lá (porta única + guardião).
+  const contaAtiva = () => !!(window.UPConta && window.UPConta.lerMeta().ativa && window.UPPonte.configurada());
+  atualizarParaPC = () => { get('#paraPC').hidden = !contaAtiva(); };
+  atualizarParaPC();
+  get('#paraPC').onclick = async () => {
+    const texto = campo.value.trim().replace(/\s+/g, ' ');
+    if (!texto) return mostrar('Escreva o pedido para o PC no campo (ex.: criar nota resumo_u03) e toque em 💻.', 'aviso');
+    if (!contaAtiva()) return mostrar('Para mandar pedidos ao PC, entre na Conta QUANTUM (fim da Trilha) neste aparelho.', 'aviso');
+    get('#paraPC').disabled = true;
+    try {
+      const bloco = await window.UPConta.pedidoCifrado(texto.slice(0, 400));
+      if (!bloco) return mostrar('A chave da conta sumiu deste aparelho. Entre na conta de novo.', 'aviso');
+      const r = await window.UPPonte.fila(bloco);
+      if (r.status === 200) { campo.value = ''; mostrar('💻 Enviado ao PC: “' + texto.slice(0, 400) + '”. No QUANTUM do PC, digite "fila": nada é feito sem o seu sim lá.'); }
+      else mostrar((r.dados && typeof r.dados.mensagem === 'string' ? r.dados.mensagem.slice(0, 200) : 'A ponte não aceitou o pedido.') + ' Se a ponte for antiga, faça o Deploy do worker novo.', 'aviso');
+    } catch (e) { mostrar('Não consegui falar com a ponte. Tente de novo.', 'aviso'); }
+    finally { get('#paraPC').disabled = false; }
+  };
   // P8b (20/12/2026, decisão do Flavio): falar a pergunta. Aviso no primeiro uso; o texto só vai ao campo,
   // nunca é enviado sozinho. Sem reconhecimento de fala no navegador, o botão não aparece.
   const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;

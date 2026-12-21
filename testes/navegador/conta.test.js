@@ -114,3 +114,39 @@ test('conta: criar no celular, entrar no PC, receber os estudos cifrados e junta
     for (const a of [cel, pc, intruso]) { assert.deepEqual(a.erros, []); assert.deepEqual(a.externos, []); await a.ctx.close(); }
   } finally { await nav.close(); await srv.fechar(); }
 });
+
+test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta, só avisa', { skip: !fs.existsSync(WORKER) && 'ponte ausente (repositório público)', timeout: 120000 }, async () => {
+  const w = await import(WORKER);
+  w._zerarContagens();
+  const srv = await servidor(), nav = await chromium.launch();
+  const kv = new Map();
+  const env = { PONTE_LIGADA: 'sim', ORIGENS: srv.url.replace(/\/$/, ''), TOKENS_SHA256: '', LIMITE_POR_MINUTO: '100',
+    COFRE: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
+  try {
+    const cel = await aparelho(nav, srv, env, w, FICTICIOS);
+    env.TOKENS_SHA256 = cel.impressao;
+    const q = cel.p.locator('#up-q');
+    // Sem conta: o botão fica escondido.
+    await cel.p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    assert.equal(await q.locator('#paraPC').isHidden(), true);
+    await cel.p.evaluate(() => { const f = document.querySelector('#up-q').shadowRoot.getElementById('fechar'); f.click(); });
+    await cel.p.evaluate(() => window.__universidade.irPara('trilha'));
+    await botao(cel.p, 'criar');
+    const codigo = (await cel.p.locator('#up-conta [data-conta="codigo"]').textContent()).trim();
+    await botao(cel.p, 'anotei');
+    await esperarMeta(cel.p, 'm.versao && m.enviado');
+    await cel.p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await q.locator('#paraPC').click();  // campo vazio: só avisa
+    assert.match(await q.locator('#log').innerText(), /Escreva o pedido para o PC/);
+    await q.locator('#campo').fill('criar nota resumo_u03');
+    await q.locator('#paraPC').click();
+    await q.locator('#log >> text=Enviado ao PC').waitFor();
+    const fila = JSON.parse(kv.get('fila/v1'));
+    assert.equal(fila.length, 1);
+    assert.ok(!kv.get('fila/v1').includes('resumo_u03'), 'a ponte não vê o pedido em claro');
+    const claro = await cel.p.evaluate(async ([b, c]) => window.UPConta.decifrar(b, await window.UPConta.derivarChave(c)), [fila[0].dados, codigo]);
+    assert.equal(JSON.parse(claro).pedido, 'criar nota resumo_u03');
+    assert.deepEqual(cel.erros, []); assert.deepEqual(cel.externos, []);
+    await cel.ctx.close();
+  } finally { await nav.close(); await srv.fechar(); }
+});

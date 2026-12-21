@@ -251,6 +251,13 @@
     g.document.addEventListener('visibilitychange', () => { if (g.document.hidden && lerMeta().ativa && !recebida) sincronizar({ silencioso: true }).catch(() => {}); });
   }
 
-  g.UPConta = Object.freeze({ FORMATO, META, html, sincronizar, ativar, sair, novoCodigo, codigoValido, normalizar, derivarChave, cifrar, decifrar,
+  // P11: pedido curto para o PC, cifrado com a chave da conta (o PC decifra com o mesmo código).
+  async function pedidoCifrado(texto) {
+    if (!lerMeta().ativa) return null;
+    const chave = await chaveGuardada();
+    if (!chave) return null;
+    return cifrar(JSON.stringify({ pedido: String(texto).slice(0, 400), em: new Date().toISOString() }), chave);
+  }
+  g.UPConta = Object.freeze({ FORMATO, META, html, sincronizar, ativar, sair, novoCodigo, codigoValido, normalizar, derivarChave, cifrar, decifrar, pedidoCifrado,
     aplicarRecebida, temRecebida: () => !!recebida, lerMeta });
 })(typeof window !== 'undefined' ? window : globalThis);
