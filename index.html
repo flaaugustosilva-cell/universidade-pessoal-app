@@ -2252,7 +2252,14 @@ body.up-licao #main-content {overflow-x:clip}
 
     // App instalável e com atualização automática (só quando aberto pelo endereço https)
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      let tocada = false;
+      ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { tocada = true; }, { capture: true, passive: true }));
+      const havia = !!navigator.serviceWorker.controller; // na primeira visita não há versão anterior para trocar
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia && !tocada) location.reload(); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        // No Android o app fica dias aberto em segundo plano: ao voltar para ele, procura versão nova.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {}); });
     }
 
     // Expor funções puras para teste

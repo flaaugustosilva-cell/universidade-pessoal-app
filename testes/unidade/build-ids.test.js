@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const raiz = path.join(__dirname, '..', '..');
 function copiaDoRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'up-build-'));
-  for (const p of ['fonte', 'dados', 'app', 'vendor', 'sw.js', 'index.html']) fs.cpSync(path.join(raiz, p), path.join(dir, p), { recursive: true });
+  for (const p of ['fonte', 'dados', 'app', 'vendor', 'sw.js', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(raiz, p), path.join(dir, p), { recursive: true });
   return dir;
 }
 const build = dir => spawnSync('python3', [path.join(dir, 'fonte', 'build_app.py')], { encoding: 'utf8' });
