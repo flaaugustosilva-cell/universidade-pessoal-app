@@ -455,13 +455,8 @@ antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('dados/id
          + script('dados/materiais-decisoes.js') + ''.join(script(f'dados/percursos/{p.name}') for p in percursos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
-<<<<<<< ours
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
-    + "</body>")
-=======
-    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
->>>>>>> theirs
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,
 # a página se recarrega só se a pessoa ainda não tocou nem digitou, para não perder uma conversa. Senão, vale na próxima abertura.
