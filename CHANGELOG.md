@@ -1,5 +1,19 @@
 # Histórico de mudanças
 
+## Novo visual do App (22/12/2026)
+
+- **Barra de baixo com as três áreas**: Conversa, Universidade e Idiomas, sempre no mesmo lugar (no computador, fica à esquerda).
+  As seções de cada área (Trilha, Revisar, Biblioteca...) subiram para o cabeçalho.
+- **Modo claro e escuro**: segue o aparelho até você escolher no botão do cabeçalho. A escolha fica só neste aparelho
+  (`quantum_tema`) e não entra na cópia dos estudos.
+- **Conversa mais limpa**: um campo só, com um botão que troca entre "Minhas aulas" e "IA online". Nova conversa, conversa
+  livre e configuração ficam no menu. A tela inicial mostra a aula para continuar.
+- **Quando as aulas não respondem**, aparece "Perguntar à IA online". O toque só abre a autorização; não envia nada.
+- **Autorização mais clara**: separa "Vai sair do aparelho" de "Fica só com você". "Não perguntar de novo nesta conversa"
+  continua valendo só para a conversa aberta.
+- O QUANTUM aparece mesmo se nenhuma aula carregar.
+- Aulas, progresso, cópias e o que é enviado para a IA não mudaram.
+
 ## QUANTUM na frente (22/12/2026)
 
 - **O app abre no QUANTUM**, já pronto para conversar. **Universidade** e **Idiomas** são áreas dentro dele, nos botões de baixo.

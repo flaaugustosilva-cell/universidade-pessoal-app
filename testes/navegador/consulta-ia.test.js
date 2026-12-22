@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, menu, FICTICIOS, MARCAS } = require('./apoio');
 
 const PONTE = 'https://ponte-q.exemplo.invalid';
 
@@ -43,7 +43,7 @@ async function abrir(nav, srv, { configurar = true } = {}) {
   });
   await p.goto(srv.url + '#estudar');
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
-  await p.locator('#up-q #modoIA').click();
+  await p.locator('#up-q #modo').click();
   if (configurar) {
     await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
     await p.locator('#up-q #cfgSalvar').click();
@@ -136,7 +136,7 @@ test('Q1: conversa continua com o histórico e a resposta é sempre texto puro',
     await p.locator('#up-q #log .ia').nth(1).waitFor();
     assert.equal(pedidos.length, 2);
     assert.deepEqual(pedidos[1].corpo.mensagens.map(m => m.papel), ['estudante', 'quantum', 'estudante']);
-    await p.locator('#up-q #nova').click();
+    await menu(p, '#nova');
     await perguntar(p, 'Pergunta três');
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);  // nova conversa volta a mostrar a prévia
     await p.locator('#up-q #enviar').click();
@@ -185,7 +185,7 @@ test('Q2.1: "Explicar esta aula" vai com a intenção certa; o corte da conversa
     assert.equal(pedidos[0].corpo.intencao, 'explicar');
     assert.ok(pedidos[0].corpo.contexto.aula && pedidos[0].corpo.contexto.trecho);
     // Conversa longa: mensagens antigas ficam de fora e a prévia diz quantas (sem resumo escondido).
-    await p.locator('#up-q #nova').click();
+    await menu(p, '#nova');
     for (let i = 0; i < 6; i++) {
       await perguntar(p, 'Pergunta ' + i + ' ' + 'x'.repeat(300));
       await p.locator('#up-q #previa').waitFor();
@@ -255,7 +255,7 @@ test('Q1: sem internet usa a consulta local; erro da ponte vira aviso; desligar 
     await p.locator('#up-q #enviar').click();
     await p.locator('#up-q #log p', { hasText: 'limite gratuito' }).waitFor();
     assert.match(await p.locator('#up-q #log').innerText(), /limite gratuito[\s\S]*consulta às aulas continua/);
-    await p.locator('#up-q #ajustes').click();
+    await menu(p, '#ajustes');
     await p.locator('#up-q #cfgDesligar').click();
     assert.equal(await p.evaluate(() => localStorage.getItem('quantum_ponte_v2')), null);
     for (const [k, valida] of Object.entries(MARCAS)) assert.ok(valida(JSON.parse(await p.evaluate(c => localStorage.getItem(c), k))), k);
@@ -301,7 +301,7 @@ test('Q1: resposta tardia não reabre conversa', async () => {
     await perguntar(p, 'Anterior');
     await p.locator('#up-q #previaSempre').check();
     await p.locator('#up-q #enviar').click();
-    await p.locator('#up-q #nova').click();
+    await menu(p, '#nova');
     assert.deepEqual(await p.evaluate(() => {
       window.terminar();
       return [window.op.signal.aborted, window.op.redirect];
@@ -357,7 +357,7 @@ test('Q1.1: "Testar a ponte" diz em português qual passo falta, sem mandar perg
     }
     assert.deepEqual(pedidos.filter(x => x.caminho === '/v1/diagnostico').length, 3);
     // Abrir de novo a configuração: painel simples; "Detalhes técnicos" mostra endereço e impressão (para revogar).
-    await p.locator('#up-q #ajustes').click();
+    await menu(p, '#ajustes');
     assert.ok(await p.locator('#up-q #cfgAtiva').isVisible());
     assert.ok(!(await p.locator('#up-q #cfgUrl').isVisible()));
     await p.locator('#up-q #cfgVer').click();
@@ -453,7 +453,7 @@ test('Q1.1: "não perguntar de novo" não cobre texto selecionado, outro destino
     assert.equal(pedidos.length, 1);
     await p.locator('#up-q #cancelar').click();
     // 2) conversa nova: a opção é desfeita
-    await p.locator('#up-q #nova').click();
+    await menu(p, '#nova');
     await perguntar(p, 'Depois da conversa nova');
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);
     assert.equal(pedidos.length, 1);

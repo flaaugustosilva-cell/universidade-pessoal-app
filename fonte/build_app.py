@@ -6,6 +6,8 @@ Entrada:
   fonte/idiomas-base.html   motor de idiomas (antigo TriLingua, publicado até 09/12/2026), sem alterações
   fonte/estudos.css         estilos da área Universidade (herdados da área Estudos de teste)
   fonte/universidade.css    estilos novos (currículo, unidades)
+  fonte/visual.css          cores, cabeçalho e barra das áreas (por último)
+  fonte/noturno.py          gera as cores do modo escuro a partir do CSS
   dados/curriculo.js        estrutura oficial do Documento 01 (gerada; não editar à mão)
   dados/complementos.js     materiais compartilhados, leitura extensiva e radicais
   dados/caderno.js          caderno virtual: resumos, mapas, autores e pontos de atenção por unidade
@@ -30,7 +32,12 @@ import json
 import pathlib
 import re
 
+import sys
+
 root = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root / 'fonte'))
+sys.dont_write_bytecode = True  # a versão pública não pode levar __pycache__ (verificar_vazamento.py)
+import noturno  # noqa: E402
 s = (root / 'fonte' / 'idiomas-base.html').read_text(encoding='utf-8')
 
 
@@ -52,7 +59,32 @@ def script(rel):
 # 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas e o botão Q continuam). Endereço, chaves e IDs não mudam.
 rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Quantum" />')
 rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Quantum</title>')
-rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<button type="button" id="ir-quantum" aria-label="Voltar ao QUANTUM"><span aria-hidden="true">‹</span><img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm"></button>')
+rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl">')
+# 22/12/2026: tema claro ou escuro. Vale o escolhido neste aparelho; sem escolha, segue o sistema. Roda antes de desenhar a tela.
+rep('<meta name="theme-color" content="#4f46e5" />', '''<meta name="theme-color" content="#ffffff" />
+  <script id="tema-inicial">
+    (function () {
+      var raiz = document.documentElement, guardado = null;
+      try { guardado = localStorage.getItem('quantum_tema'); } catch (e) {}
+      function aplicar(escuro) {
+        raiz.classList.toggle('dark', escuro);
+        document.querySelector('meta[name="theme-color"]').content = escuro ? '#1a2038' : '#ffffff';
+        var b = document.getElementById('tema');
+        if (b) b.setAttribute('aria-label', escuro ? 'Usar modo claro' : 'Usar modo escuro');
+      }
+      var sistema = matchMedia('(prefers-color-scheme: dark)');
+      aplicar(guardado ? guardado === 'escuro' : sistema.matches);
+      sistema.addEventListener('change', function () { if (!guardado) aplicar(sistema.matches); });
+      document.addEventListener('DOMContentLoaded', function () {
+        aplicar(raiz.classList.contains('dark'));
+        document.getElementById('tema').addEventListener('click', function () {
+          guardado = raiz.classList.contains('dark') ? 'claro' : 'escuro';
+          try { localStorage.setItem('quantum_tema', guardado); } catch (e) {}
+          aplicar(guardado === 'escuro');
+        });
+      });
+    })();
+  </script>''')
 # 22/12/2026: o app abre no QUANTUM (app/consulta.js). Até ele carregar, o estudo fica escondido para não piscar na tela;
 # se ele não carregar, o "load" mostra o estudo como antes.
 rep('<body class="min-h-screen flex flex-col items-center bg-slate-100">', '<body class="min-h-screen flex flex-col items-center bg-slate-100">\n'
@@ -140,15 +172,21 @@ rep('<p class="text-xs font-medium text-slate-500 whitespace-nowrap">PT → EN �
 rep('        <div class="flex items-center gap-1.5">\n          <div class="flex items-center gap-1 bg-amber-50',
     '        <div id="lang-controls" class="flex items-center gap-1.5">\n          <div class="flex items-center gap-1 bg-amber-50')
 rep('      <div class="mt-2.5 flex items-center justify-between gap-2">\n        <select id="lesson-select"',
-    '      <div id="mode-switch" class="es-mode" role="group" aria-label="Área do app">\n'
-    '        <button type="button" data-mode="estudos">Universidade</button>\n'
-    '        <button type="button" data-mode="idiomas">Idiomas</button>\n'
-    '      </div>\n'
     '      <div id="lesson-row" class="mt-2.5 flex items-center justify-between gap-2">\n        <select id="lesson-select"')
-rep('<nav class="fixed bottom-0', '<nav id="lang-nav" class="fixed bottom-0')
+# Botões do cabeçalho: tema e, na tela inicial, o menu da conversa (app/consulta.js).
+rep('            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n',
+    '            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 rounded-md">中文</button>\n          </div>\n        </div>\n'
+    '        <div class="up-topo-bts">\n'
+    '          <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>\n'
+    '          <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>\n'
+    '        </div>\n')
+# 22/12/2026: a barra de baixo passa a ser das áreas; as seções de cada área sobem para o cabeçalho.
+_nav = re.search(r'\n    <nav class="fixed bottom-0[^>]*>(.*?)\n    </nav>\n', s, re.S)
+s = s.replace(_nav.group(0), '\n')
+LANG_NAV = '      <nav id="lang-nav" aria-label="Seções de Idiomas">' + _nav.group(1) + '\n      </nav>\n'
 
 ES_NAV = '''
-    <nav id="es-nav" style="display:none" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]" aria-label="Navegação da Universidade">
+    <nav id="es-nav" style="display:none" aria-label="Seções da Universidade">
       <div class="grid grid-cols-3 gap-1">
         <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
         <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
@@ -156,7 +194,17 @@ ES_NAV = '''
       </div>
     </nav>
 '''
-rep('\n    <div id="toast"', ES_NAV + '\n    <div id="toast"')
+rep('    </header>\n', ES_NAV.lstrip('\n') + LANG_NAV + '    </header>\n')
+AREAS = '''
+    <nav id="areas" aria-label="Áreas do QUANTUM">
+      <button type="button" id="ir-quantum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 2-3ZM8 9h9M8 14h6"/></svg><span>Conversa</span></button>
+      <div id="mode-switch" role="group" aria-label="Áreas de estudo">
+        <button type="button" data-mode="estudos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Universidade</span></button>
+        <button type="button" data-mode="idiomas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2c-5 5-5 15 0 20 5-5 5-15 0-20M2 12h20"/></svg><span>Idiomas</span></button>
+      </div>
+    </nav>
+'''
+rep('\n    <div id="toast"', AREAS + '\n    <div id="toast"')
 # Ícone do currículo (lucide "graduation-cap", licença ISC)
 rep('const ICONS = {', 'const ICONS = {"notebook-pen": "<path d=\\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\\" /> <path d=\\"M2 6h4\\" /> <path d=\\"M2 10h4\\" /> <path d=\\"M2 14h4\\" /> <path d=\\"M2 18h4\\" /> <path d=\\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\\" />", "library": "<path d=\\"m16 6 4 14\\" /> <path d=\\"M12 6v14\\" /> <path d=\\"M8 8v12\\" /> <path d=\\"M4 4v16\\" />", ')
 rep('const ICONS = {', 'const ICONS = {"graduation-cap": "<path d=\\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\\" /> <path d=\\"M22 10v6\\" /> <path d=\\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\\" />", ')
@@ -206,6 +254,11 @@ rep('const ICONS = {', 'const ICONS = {"route": "<circle cx=\\"6\\" cy=\\"19\\" 
 # ---------------------------------------------------------------- estilos e scripts
 css = (root / 'fonte' / 'estudos.css').read_text(encoding='utf-8') + (root / 'fonte' / 'universidade.css').read_text(encoding='utf-8') + (root / 'fonte' / 'trilha.css').read_text(encoding='utf-8')
 rep('  </style>\n</head>', css + '  </style>\n</head>')
+_ini, _fim = s.index('<style>') + 7, s.index('  </style>\n</head>')
+# O cinza dos textos pequenos ficava em 4,45:1 sobre fundo tingido; o mínimo de leitura é 4,5:1 (WCAG AA).
+_claro = re.sub(r'(?<![-\w])color:\s*#64748b', 'color: #566479', s[_ini:_fim])
+_css, _escuro = noturno.aplicar(_claro)
+s = s[:_ini] + _css + _escuro + (root / 'fonte' / 'visual.css').read_text(encoding='utf-8') + s[_fim:]
 
 unidades = sorted(p for p in (root / 'dados' / 'unidades').glob('*.js') if re.fullmatch(r'M\d\d\.U\d\d\.js', p.name))
 

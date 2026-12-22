@@ -22,7 +22,7 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     await p.locator('#up-q #buscar').click();
     assert.match(await p.locator('#up-q #log').innerText(), /cisne negro/);
     // Só a pergunta e Enviar: o resto fica atrás de "Revisar uma aula".
-    assert.equal(await p.locator('#up-q #buscar').innerText(), 'Enviar');
+    assert.equal(await p.locator('#up-q #buscar').getAttribute('aria-label'), 'Enviar');
     for (const id of ['#aula', '#resumo', '#quiz', '#pista']) assert.equal(await p.locator('#up-q ' + id).isVisible(), false, id);
     await p.locator('#up-q #campo').fill('O que é o pensamento?');
     await p.locator('#up-q #buscar').click();

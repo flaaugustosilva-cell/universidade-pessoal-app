@@ -41,7 +41,7 @@ test('P7: imagem reduzida vai só na próxima pergunta, com prévia, e é descar
     });
     await p.goto(srv.url + '#estudar');
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
-    await p.locator('#up-q #modoIA').click();
+    await p.locator('#up-q #modo').click();
     await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
     await p.locator('#up-q #cfgSalvar').click();
     await p.locator('#up-q #cfgImpressao').waitFor();
