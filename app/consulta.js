@@ -53,6 +53,8 @@
       .eu{margin-left:26px;background:#d6f6ed}
       .ia{border-left:4px solid #0f937e}
       .aviso{background:#fff4d6}
+      #iaOpcoes{flex-wrap:wrap}
+      #livre[aria-pressed="true"]{background:#302d72;color:white}
       nav{flex-wrap:wrap;font-size:13px;padding-bottom:0}
       nav button{flex:auto;padding:6px}
       input{min-width:0;flex:1;font-size:16px}
@@ -95,6 +97,7 @@
         <div class="linha"><button id="cfgDesligar" hidden>Desligar a IA neste aparelho</button></div>
       </div>
       <div id="iaOpcoes" class="linha" hidden>
+        <button id="livre" type="button" aria-pressed="false">Conversa livre</button>
         <select id="nivel" aria-label="Seu nível neste assunto" style="margin:0;width:auto;flex:1">
           <option value="iniciante">Estou começando</option>
           <option value="intermediario" selected>Já sei o básico</option>
@@ -128,6 +131,9 @@
   const atual = () => aulas[escolha.selectedIndex];
   let pista = 0, pergunta = 0;
   let modo = 'aulas', historico = [], semPrevia = false, selecao = '', envioPendente = null, emCurso = null, emAvaliacao = false;
+  // Conversa livre (22/12/2026): pergunta sobre qualquer assunto, sem mandar aula nem trecho. Usa o pedido qp/1, que a
+  // ponte publicada já aceita sem contexto: não pede Deploy novo.
+  let livre = false;
   // P7 (20/12/2026): uma imagem para a PRÓXIMA pergunta. Reduzida aqui (lado maior até 1024 px, JPEG), vai só
   // naquele pedido e é descartada logo depois: não entra no histórico, no backup nem em nada salvo no aparelho.
   let imagemAnexada = null, atualizarParaPC = null;
@@ -343,6 +349,18 @@
     for (const id of ['#resumo','#quiz','#pista']) get(id).hidden = !aberto;
     escolha.hidden = modo !== 'ia' && !aberto;
   }
+  // Na conversa livre somem os controles que só valem para uma aula. O campo aceita um texto maior.
+  function mostrarLivre() {
+    const ia = modo === 'ia', solta = ia && livre, configurada = !!lerPonte();
+    get('#livre').setAttribute('aria-pressed', String(livre));
+    escolha.hidden = solta || (!ia && get('#mais').getAttribute('aria-expanded') !== 'true');
+    get('#nivel').hidden = solta;
+    get('#explicar').hidden = !ia || solta || !configurada;
+    get('#trecho').hidden = !ia || solta || !configurada || !selecao;
+    get('#onde').hidden = solta || !get('#onde').textContent;
+    campo.maxLength = solta ? LIM.texto : 400;
+    campo.placeholder = solta ? 'Pergunte qualquer coisa' : 'Ex. O que é crença?';
+  }
   function ajustarModo(novo) {
     if (novo !== modo) reiniciar();
     modo = novo;
@@ -355,8 +373,7 @@
     get('#buscar').textContent = ia ? 'Perguntar' : 'Enviar';
     const configurada = !!lerPonte();
     get('#iaOpcoes').hidden = !(ia && configurada);
-    get('#trecho').hidden = !(ia && configurada && selecao);
-    get('#explicar').hidden = !(ia && configurada);
+    mostrarLivre();
     if (ia && !configurada) mostrarConfig(); else get('#cfg').hidden = true;
     get('#previa').hidden = true;
     envioPendente = null;
@@ -371,11 +388,17 @@
     return [...vistos].filter(([, t]) => t.trim()).sort((x, y) => x[0].localeCompare(y[0])).slice(-6).map(([c, t]) => ({ codigo: c, titulo: t }));
   }
   function montarPedido(texto, trechoEscolhido, intencao) {
-    const a = atual();
     const todas = historico.concat([{papel:'estudante', texto:texto.slice(0, LIM.texto)}]);
     const mensagens = todas.slice();
     while (mensagens.length > LIM.historico || mensagens.reduce((n,m) => n + m.texto.length, 0) > LIM.total) mensagens.shift();
     while (mensagens.length && mensagens[0].papel !== 'estudante') mensagens.shift();
+    if (livre) {
+      const pedido = { versao: 'qp/1', mensagens, contexto: {} };
+      if (imagemAnexada) pedido.imagem = imagemAnexada;
+      Object.defineProperty(pedido, 'cortadas', { value: todas.length - mensagens.length, enumerable: false });
+      return pedido;
+    }
+    const a = atual();
     const contexto = { aula: { codigo: a.codigo, titulo: String(a.titulo || '').slice(0, 200) },
       trecho: (trechoEscolhido || trechoDaAula(a)).slice(0, LIM.trecho), nivel: get('#nivel').value };
     if (a.nome && String(a.nome).trim()) contexto.etapa = String(a.nome).slice(0, 200);
@@ -393,15 +416,15 @@
     const anteriores = pedido.mensagens.length - 1;
     return 'Vai para a IA (Groq, pela sua ponte):\n'
       + '• sua pergunta: “' + (ultima.length > 160 ? ultima.slice(0,160) + '…' : ultima) + '”\n'
-      + '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n'
-      + (deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
+      + (pedido.contexto.aula ? '• a aula ' + pedido.contexto.aula.codigo + ' · ' + pedido.contexto.aula.titulo + '\n' : '')
+      + (!pedido.contexto.trecho ? '' : deSelecao ? '• TODO o texto que você selecionou na tela (' + pedido.contexto.trecho.length + ' caracteres; confira se não tem anotação sua): “'
           + pedido.contexto.trecho + '”\n'
         : '• um trecho desta aula (' + pedido.contexto.trecho.length + ' caracteres, conteúdo do curso)\n')
       + (pedido.imagem ? '• a imagem que você anexou (' + Math.round(pedido.imagem.length * 0.75 / 1024) + ' KB; confira se não mostra dados pessoais)\n' : '')
       + (anteriores ? '• as ' + anteriores + ' mensagens anteriores desta conversa\n' : '')
       + (pedido.cortadas > 0 ? '• ' + pedido.cortadas + (pedido.cortadas === 1 ? ' mensagem antiga NÃO será enviada' : ' mensagens antigas NÃO serão enviadas') + ' (limite de tamanho; a IA não verá)\n' : '')
       + (pedido.contexto.etapa ? '• a etapa: ' + pedido.contexto.etapa + '\n' : '')
-      + '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n'
+      + (pedido.contexto.nivel ? '• o nível que você escolheu: ' + (NOMES_NIVEL[pedido.contexto.nivel] || pedido.contexto.nivel) + '\n' : '')
       + (pedido.contexto.anteriores ? '• os títulos das aulas anteriores do currículo (conteúdo do curso): '
           + pedido.contexto.anteriores.map(x => x.codigo).join(', ') + '\n' : '')
       + 'Não vai: seu progresso, suas respostas, anotações, cópias ou nada salvo no aparelho.';
@@ -508,20 +531,38 @@
     if (i < 0 && c.unidade) { const k = aulas.map(a => a.codigo).lastIndexOf(c.unidade); i = k; }
     if (i >= 0 && i !== escolha.selectedIndex && !historico.length) { escolha.selectedIndex = i; pista = pergunta = 0; }
   }
-  get('#abrir').onclick = () => {
+  function abrirQ() {
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
     lerContexto();
     if (typeof atualizarParaPC === 'function') atualizarParaPC();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
     if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
-    if (!log.children.length) mostrar('Pergunte algo das suas aulas. Ao recarregar, a conversa desaparece.');
+    if (!log.children.length) mostrar((livre ? 'Pergunte sobre qualquer assunto.' : 'Pergunte algo das suas aulas.') + ' Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
-  };
+  }
+  get('#abrir').onclick = abrirQ;
+  // Atalho do ícone no Android (manifest, "shortcuts") e endereço direto: ./#quantum abre já na conversa livre.
+  // Nada é enviado ao abrir. O endereço volta ao normal para o botão Voltar e o recarregar não reabrirem o Q.
+  function abrirPeloAtalho() {
+    if (location.hash !== '#quantum') return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    if (!livre) { reiniciar(); livre = true; }
+    if (!tela.open) abrirQ();
+    ajustarModo('ia');
+    if (lerPonte()) campo.focus();
+  }
+  window.addEventListener('hashchange', abrirPeloAtalho);
   tela.addEventListener('close', calar);
   get('#fechar').onclick = () => { calar(); if (emCurso) emCurso.abort(); tela.close(); };
   get('#modoAulas').onclick = () => ajustarModo('aulas');
   get('#modoIA').onclick = () => ajustarModo('ia');
+  // Trocar entre aula e conversa livre começa uma conversa nova: o que foi dito numa não vai junto na outra.
+  get('#livre').onclick = () => {
+    calar(); reiniciar(); livre = !livre; mostrarLivre();
+    mostrar(livre ? 'Conversa livre: pergunte sobre qualquer assunto. A aula não vai junto. A IA pode errar e não consulta a internet.'
+      : 'De volta às aulas: a aula escolhida vai junto com a pergunta.');
+  };
   get('#ajustes').onclick = () => mostrarConfig();
   get('#cfgSalvar').onclick = async () => {
     const url = urlValida(get('#cfgUrl').value);
@@ -542,7 +583,7 @@
     reiniciar();
     await mostrarConfig();
     get('#iaOpcoes').hidden = modo !== 'ia';
-    get('#explicar').hidden = modo !== 'ia';
+    mostrarLivre();
     mostrar(jaAutorizado ? 'Mesmo endereço e mesmo código deste aparelho: nada mudou. Toque em "Testar a ponte" para conferir.'
       : 'Pronto neste aparelho. Falta colar a impressão na ponte (painel da Cloudflare). Depois é só perguntar.');
   };
@@ -627,6 +668,7 @@
   get('#paraPC').onclick = async () => {
     const texto = campo.value.trim().replace(/\s+/g, ' ');
     if (!texto) return mostrar('Escreva o pedido para o PC no campo (ex.: criar nota resumo_u03) e toque em 💻.', 'aviso');
+    if (texto.length > 400) return mostrar('O pedido para o PC aceita até 400 letras. Encurte e toque em 💻 de novo.', 'aviso');
     if (!contaAtiva()) return mostrar('Para mandar pedidos ao PC, entre na Conta QUANTUM (fim da Trilha) neste aparelho.', 'aviso');
     get('#paraPC').disabled = true;
     try {
@@ -698,4 +740,5 @@
   escolha.onchange = () => { pista = pergunta = 0; if (modo === 'aulas') get('#resumo').click(); };
   get('#quiz').onclick = () => mostrar(atual().codigo+' · '+atual().perguntas[pergunta++ % atual().perguntas.length].q);
   get('#pista').onclick = () => mostrar(atual().codigo+' · '+atual().pontos[pista++ % atual().pontos.length]);
+  abrirPeloAtalho();
 })();
