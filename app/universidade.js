@@ -165,8 +165,8 @@
   if (S.tab === 'revisar' || S.tab === 'praticar') { S.exSub = S.tab; S.tab = 'exercicios'; }
   if (!['praticar', 'revisar', 'atividades'].includes(S.exSub)) S.exSub = 'praticar';
   if (!TABS.includes(S.tab)) S.tab = 'caderno';
-  // 22/12/2026: a Trilha é a única entrada. Exercícios, Aulas e Biblioteca se abrem de dentro dela, então o app não reabre nelas.
-  if (['exercicios', 'aulas', 'materiais'].includes(S.tab)) S.tab = 'trilha';
+  // 22/12/2026: só há as abas Trilha e Revisar. Praticar, Aulas e Biblioteca se abrem de dentro da Trilha, então o app não reabre nelas.
+  if (['aulas', 'materiais'].includes(S.tab) || (S.tab === 'exercicios' && S.exSub !== 'revisar')) S.tab = 'trilha';
   if (S.mode !== 'idiomas') S.mode = 'estudos';
   // 17/12/2026: plano do dia, diário de sínteses e data da última cópia (campos novos; registros antigos ganham o padrão).
   if (!S.hoje || typeof S.hoje !== 'object' || !Array.isArray(S.hoje.feitos)) S.hoje = { data: '', modo: '', feitos: [] };
@@ -662,19 +662,10 @@
   }
   function viewTrilha() {
     return `${viewRetomada()}
-      ${viewDevidas()}
       ${viewPlanoHoje()}
       ${C.modulos.map(viewModuloTrilha).join('')}
       <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
       ${viewBackup()}`;
-  }
-  // Revisões na hora certa, dentro da Trilha. Sem nada vencido, o cartão não aparece.
-  function viewDevidas() {
-    const u = revisoesDevidas().length, c = cartoesDevidos();
-    if (!u && !c) return '';
-    const linha = (texto, es, v) => `<div class="es-mrow"><div><b>${texto}</b></div><button class="es-btn es-primary es-sm" data-es="${es}" data-v="${v}">Revisar</button></div>`;
-    return `<section class="es-card up-devidas"><h2 class="es-h2">Hora de revisar</h2><div class="es-mini">
-      ${u ? linha(`${u} unidade${u > 1 ? 's' : ''}`, 'hoje-ir', 'revisar') : ''}${c ? linha(`${c} ${c > 1 ? 'cartões' : 'cartão'}`, 'revisar-etapa', 'all') : ''}</div></section>`;
   }
   // Pergunta ao QUANTUM a partir da aula aberta (app/consulta.js). Sem ele, o botão não aparece.
   const temQ = () => !!(window.UPQ && window.UPQ.abrir);
@@ -725,6 +716,7 @@
     const sub = S.exSub;
     const abas = [['praticar', 'Praticar'], ['revisar', 'Revisar'], ['atividades', 'Atividades']].map(([v, l]) => `<button class="es-chip ${sub === v ? 'on' : ''}" data-es="exsub" data-v="${v}">${l}</button>`).join('');
     const corpo = sub === 'revisar' ? viewRevisar() : sub === 'atividades' ? viewAtividades() : viewPraticar();
+    if (sub === 'revisar') return corpo; // aba própria
     return `<div class="es-card"><h2 class="es-h2">Exercícios</h2><div class="es-chips">${abas}</div></div>${corpo}`;
   }
 
@@ -951,9 +943,11 @@
     document.body.classList.toggle('up-estudos', est);
     if (est) document.body.classList.remove('up-licao'); // modo foco da lição de idiomas (app/trilha.js) vale só lá
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
-    show('lang-controls', !est); show('lang-row', !est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab'));
+    show('lang-controls', !est); show('lang-row', !est); show('lang-nav', !est); show('es-nav', est); show('lesson-row', !est && !!(T.state && T.state.activeTab === 'vocab'));
     const sub = document.getElementById('app-sub'); if (sub) sub.textContent = est ? 'Trilha' : 'EN · 中文 · Libras';
     const tit = document.getElementById('app-title'); if (tit) tit.textContent = 'Quantum';
+    const aba = S.tab === 'exercicios' && S.exSub === 'revisar' ? 'revisar' : 'trilha';
+    document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.esTab === aba ? 'page' : 'false'));
     document.querySelectorAll('#mode-switch [data-mode]').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   function render() {
@@ -962,7 +956,7 @@
     const main = document.getElementById('main-content');
     try {
       main.innerHTML = S.tab === 'trilha' ? viewTrilha() : S.tab === 'percurso' ? voltarTrilha() + (PC ? PC.view() : viewTrilha())
-        : S.tab === 'exercicios' ? voltarTrilha() + viewExercicios() : S.tab === 'aulas' ? voltarTrilha() + viewAulas() : S.tab === 'materiais' ? voltarTrilha() + viewMateriais() : viewCaderno();
+        : S.tab === 'exercicios' ? (S.exSub === 'revisar' ? '' : voltarTrilha()) + viewExercicios() : S.tab === 'aulas' ? voltarTrilha() + viewAulas() : S.tab === 'materiais' ? voltarTrilha() + viewMateriais() : viewCaderno();
       if (S.tab === 'aulas') mostrarAula(0);
     } catch (err) {
       main.innerHTML = '<div class="es-card">Algo deu errado nesta tela. Troque de aba ou recarregue a página. Seus registros estão salvos.</div>';
@@ -1042,6 +1036,7 @@
   });
 
   // ---------------------------------------------------------------- eventos
+  document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.esTab === 'trilha') S.unAberta = ''; irPara(b.dataset.esTab); }));
   document.querySelectorAll('#mode-switch [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   const main = document.getElementById('main-content');
   new MutationObserver(() => injetarIdiomas()).observe(main, { childList: true });

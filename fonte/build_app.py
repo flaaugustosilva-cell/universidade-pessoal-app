@@ -180,11 +180,16 @@ rep('            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 round
     '          <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>\n'
     '          <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>\n'
     '        </div>\n')
-# 22/12/2026: a barra de baixo é das áreas (Conversa, Universidade e Idiomas). Dentro de cada área existe só a
-# Trilha: revisões e materiais se abrem a partir dela, sem abas (pedido do Flavio).
+# 22/12/2026: a barra de baixo é das áreas (Conversa, Universidade e Idiomas). Dentro de cada área há duas
+# abas, Trilha e Revisar (pedido do Flavio); aulas, exercícios e materiais se abrem de dentro da Trilha.
 s, _n = re.subn(r'\n    <nav class="fixed bottom-0[^>]*>.*?\n    </nav>\n', '\n', s, flags=re.S)
 if _n != 1:
     raise SystemExit('build: esperava uma barra de navegação na base, encontrei %d' % _n)
+def _abas(nome, rotulo, attr, classe, abas):
+    return f'    <nav id="{nome}" class="up-abas" aria-label="{rotulo}">\n' + ''.join(
+        f'      <button type="button" {attr}="{v}" class="{classe}"><i data-lucide="{ic}"></i><span>{t}</span></button>\n' for v, ic, t in abas) + '    </nav>\n'
+rep('    </header>\n', _abas('es-nav', 'Seções da Universidade', 'data-es-tab', 'es-nav-btn', [('trilha', 'route', 'Trilha'), ('revisar', 'layers', 'Revisar')])
+    + _abas('lang-nav', 'Seções de Idiomas', 'data-tab', 'nav-btn', [('trilha', 'route', 'Trilha'), ('vocab', 'layers', 'Revisar')]) + '    </header>\n')
 AREAS = '''
     <nav id="areas" aria-label="Áreas do QUANTUM">
       <button type="button" id="ir-quantum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 2-3ZM8 9h9M8 14h6"/></svg><span>Conversa</span></button>
@@ -450,8 +455,13 @@ antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('dados/id
          + script('dados/materiais-decisoes.js') + ''.join(script(f'dados/percursos/{p.name}') for p in percursos))
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
+<<<<<<< ours
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "</body>")
+=======
+    '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('conteudo/pronuncia.js') + script('conteudo/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
+    + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
+>>>>>>> theirs
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,
 # a página se recarrega só se a pessoa ainda não tocou nem digitou, para não perder uma conversa. Senão, vale na próxima abertura.

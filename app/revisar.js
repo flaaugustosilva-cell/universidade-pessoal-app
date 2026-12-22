@@ -77,7 +77,7 @@
   function render(main) {
     main = main || document.getElementById('main-content');
     if (!R || R.lang !== lang() || R.lesson !== T.state.activeLessonId) montar(false);
-    main.innerHTML = (window.__trilha ? window.__trilha.VOLTAR : '') + (atual() ? viewCartao() : viewVazio());
+    main.innerHTML = atual() ? viewCartao() : viewVazio();
     const inp = document.getElementById('rv-in'); if (inp && R.fase === 'pergunta') inp.focus();
   }
 

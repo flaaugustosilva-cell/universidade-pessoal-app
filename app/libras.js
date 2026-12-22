@@ -133,7 +133,7 @@
   if (topo && !document.getElementById('lang-row')) {
     const row = document.createElement('div'); row.id = 'lang-row'; row.className = 'up-langrow'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Idioma de prática');
     row.innerHTML = '<button type="button" data-up-lang="en">Inglês</button><button type="button" data-up-lang="zh"><span class="hanzi-font">中文</span> Mandarim</button><button type="button" data-up-lang="libras">Libras</button>';
-    document.getElementById('lesson-row').insertAdjacentElement('beforebegin', row);
+    document.getElementById('lesson-row').before(document.getElementById('lang-nav'), row);
     row.addEventListener('click', ev => { const b = ev.target.closest('[data-up-lang]'); if (b) ativar(b.dataset.upLang); });
   }
   ['lang-en-btn', 'lang-zh-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => setTimeout(marcarBotoes, 0)); });

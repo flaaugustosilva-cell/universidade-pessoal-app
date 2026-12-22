@@ -9,8 +9,8 @@ Universidade Pessoal (antigo TriLingua):
 - **Idiomas**: inglês e mandarim. A **Trilha** é a tela única e organiza lições curtas por unidade (Mxx.Uyy), liberadas em
   sequência, com exercícios variados (tradução, escuta, pares, montar frases, digitar, tons e caracteres),
   meta diária de XP e treino de pontos fracos (progresso em `up_trilha_v1`). XP e sequência de dias ficam só aqui e não indicam domínio acadêmico.
-- **Navegação** (desde 22/12/2026): só a Trilha, sem abas, na Universidade e nos Idiomas; o resto se abre de dentro dela. Ouvir, falar (microfone) e escrever (inclui ditado)
-  ficam dentro das lições da Trilha. **Revisar palavras** traz cartões de memorização mistos (som, fala e escrita) na mesma
+- **Navegação** (desde 22/12/2026): abas Trilha e Revisar na Universidade e nos Idiomas; o resto se abre de dentro da Trilha. Ouvir, falar (microfone) e escrever (inclui ditado)
+  ficam dentro das lições da Trilha. **Revisar** traz cartões de memorização mistos (som, fala e escrita) na mesma
   agenda de repetição espaçada (`app/revisar.js`). **Aulas, textos e filmes** traz recomendações de aulas, textos, livros, filmes e
   séries (`dados/recomendacoes.js`, sugestões V0; marcas em `up_recomendacoes_v1`) e as notas de gramática.
 - **Pronúncia**: em cada unidade da Trilha, "Como pronunciar" mostra palavras e frases com sílaba forte, AFI e dicas

@@ -1,6 +1,6 @@
 'use strict';
-// 22/12/2026 (pedido do Flavio): só a Trilha na Universidade e nos Idiomas, sem abas e sem o botão Q flutuante.
-// Revisões, aulas e materiais continuam no app e se abrem de dentro da Trilha; nada do que foi salvo muda.
+// 22/12/2026 (pedido do Flavio): só as abas Trilha e Revisar na Universidade e nos Idiomas, sem o botão Q flutuante.
+// Aulas e materiais continuam no app e se abrem de dentro da Trilha; nada do que foi salvo muda.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,23 +28,27 @@ async function comApp(dados, corpo) {
 }
 const naTrilha = p => p.locator('.up-hoje').isVisible();
 const VENCIDO = Object.assign({}, FICTICIOS, { up_universidade_v1: Object.assign({}, FICTICIOS.up_universidade_v1, { srs: { 'q:M01.U01:b1:p01': { ivl: 3, due: 1, reps: 2 } } }) });
+const visiveis = (p, sel) => p.locator(sel + ':visible').allInnerTexts().then(l => l.map(t => t.trim()));
 
-test('Sem abas e sem botão Q: na Universidade e nos Idiomas só existe a Trilha', () => comApp(FICTICIOS, async p => {
-  assert.equal(await p.locator('#es-nav, #lang-nav, [data-es-tab], .nav-btn, #up-q #abrir').count(), 0);
+test('Só Trilha e Revisar, na Universidade e nos Idiomas, e sem o botão Q', () => comApp(FICTICIOS, async p => {
+  assert.equal(await p.locator('#up-q #abrir').count(), 0);
+  assert.deepEqual(await visiveis(p, '.up-abas button'), ['Trilha', 'Revisar']);
+  assert.equal(await p.locator('#es-nav [data-es-tab="trilha"]').getAttribute('aria-current'), 'page');
   assert.equal(await p.locator('#areas button').count(), 3, 'Conversa, Universidade e Idiomas continuam');
   await p.click('#mode-switch [data-mode="idiomas"]');
+  assert.deepEqual(await visiveis(p, '.up-abas button'), ['Trilha', 'Revisar']);
   assert.equal(await p.locator('#lang-row button').count(), 3, 'Inglês, Mandarim e Libras continuam');
-  assert.ok(await p.locator('.tl-caminho').isVisible());
   for (const l of ['zh', 'libras', 'en']) await p.click(`#lang-row [data-up-lang="${l}"]`);
   assert.ok(await p.locator('.tl-caminho').isVisible());
 }));
 
-test('Universidade: revisões vencidas e materiais se abrem na Trilha e voltam para ela', () => comApp(VENCIDO, async p => {
-  await p.click('#mode-switch [data-mode="estudos"]');
-  assert.match(await p.textContent('.up-devidas'), /1 cartão/);
-  await p.click('.up-devidas [data-es="revisar-etapa"]');
-  assert.ok(await p.locator('.es-flash').isVisible(), 'abre direto no cartão vencido');
-  await p.click('.up-voltar'); assert.ok(await naTrilha(p));
+test('Universidade: a aba Revisar abre o cartão vencido, e os materiais se abrem na Trilha e voltam para ela', () => comApp(VENCIDO, async p => {
+  await p.click('#es-nav [data-es-tab="revisar"]');
+  assert.ok(await p.locator('.es-flash').isVisible());
+  assert.equal(await p.locator('#es-nav [data-es-tab="revisar"]').getAttribute('aria-current'), 'page');
+  await p.reload(); await p.waitForFunction(() => window.__universidade);
+  assert.ok(await p.locator('.es-flash').isVisible(), 'recarregar mantém a aba Revisar');
+  await p.click('#es-nav [data-es-tab="trilha"]'); assert.ok(await naTrilha(p));
   const un = p.locator('details.up-tu[data-un="M01.U03"]');
   await un.locator('> summary').click();
   await un.getByRole('button', { name: 'Materiais da unidade' }).click();
@@ -57,25 +61,19 @@ test('Universidade: revisões vencidas e materiais se abrem na Trilha e voltam p
   assert.ok(await naTrilha(p), 'tocar em Universidade de novo volta à Trilha');
 }));
 
-test('Universidade: sem nada vencido o cartão de revisão não aparece', () => comApp({}, async p => {
-  assert.equal(await p.locator('.up-devidas').count(), 0);
-}));
-
-test('Idiomas: revisar palavras e aulas se abrem na Trilha e voltam para ela', () => comApp(FICTICIOS, async p => {
+test('Idiomas: a aba Revisar abre os cartões, e as aulas se abrem na Trilha e voltam para ela', () => comApp(FICTICIOS, async p => {
   await p.click('#mode-switch [data-mode="idiomas"]');
-  assert.equal(await p.locator('.tl-revisar').count(), 0, 'nada vencido, sem cartão');
-  await p.evaluate(() => { const T = window.__trilingua, id = T.LESSONS[0].vocab.find(v => T.VOCAB[v].en); T.state.srs[id + ':en'] = { ef: 2.5, int: 1, reps: 1, lapses: 0, due: 1, last: 1 }; T.renderMain(); });
-  assert.match(await p.textContent('.tl-revisar'), /Revisar 1 palavra/);
-  await p.click('.tl-revisar');
+  await p.click('#lang-nav [data-tab="vocab"]');
   assert.ok(await p.locator('.tl-sessao [data-rv]').first().isVisible());
-  await p.click('.up-voltar'); assert.ok(await p.locator('.tl-caminho').isVisible());
+  await p.click('#lang-nav [data-tab="trilha"]'); assert.ok(await p.locator('.tl-caminho').isVisible());
   await p.click('.tl-mais [data-v="lessons"]');
   assert.ok(await p.locator('.rc-item').first().isVisible());
-  await p.click('#mode-switch [data-mode="idiomas"]');
+  await p.click('.up-voltar'); assert.ok(await p.locator('.tl-caminho').isVisible());
+  await p.click('#lang-nav [data-tab="vocab"]'); await p.click('#mode-switch [data-mode="idiomas"]');
   assert.ok(await p.locator('.tl-caminho').isVisible(), 'tocar em Idiomas de novo volta à Trilha');
 }));
 
-for (const tab of ['materiais', 'exercicios', 'aulas', 'revisar']) {
+for (const tab of ['materiais', 'exercicios', 'aulas']) {
   test(`Quem parou na antiga aba "${tab}" reabre na Trilha, com tudo o que estava salvo`, () =>
     comApp(Object.assign({}, FICTICIOS, { up_universidade_v1: Object.assign({}, FICTICIOS.up_universidade_v1, { tab }) }), async p => {
       assert.ok(await naTrilha(p));
@@ -96,8 +94,10 @@ test('Perguntar sobre a aula, a etapa e a unidade abre o QUANTUM no lugar certo;
   await p.getByRole('button', { name: 'Perguntar sobre a unidade' }).click(); await abriu(/M01/);
 }));
 
-test('Bordas do Android: o App não impõe mais o roxo e ocupa a tela de ponta a ponta', () => {
-  const m = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8'));
-  assert.equal(m.theme_color, undefined, 'sem cor fixa, a barra do Android segue o modo claro ou escuro do aparelho');
-  assert.match(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), /name="viewport" content="[^"]*viewport-fit=cover"/);
+test('Bordas do Android: a faixa do sistema usa a mesma cor da barra do App no modo escuro', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(RAIZ, 'manifest.webmanifest'), 'utf8')), pagina = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const escuro = pagina.match(/:root\.dark \{[^}]*--q-sup:(#[0-9a-f]{6})/)[1];
+  assert.equal(m.theme_color, escuro);
+  assert.equal(m.background_color, escuro);
+  assert.match(pagina, /name="viewport" content="[^"]*viewport-fit=cover"/);
 });
