@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <script id="tema-inicial">
     (function () {
@@ -457,7 +457,7 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     .up-langrow button[data-up-lang="en"].on { background:#4f46e5; border-color:#4f46e5; color:#fff; }
     .up-langrow button[data-up-lang="zh"].on { background:#be123c; border-color:#be123c; color:#fff; }
     .up-langrow button[data-up-lang="libras"].on { background:#0f766e; border-color:#0f766e; color:#fff; }
-    body.up-libras #lang-nav, body.up-libras #lesson-row { display: none !important; }
+    body.up-libras #lesson-row { display: none !important; }
     .lb-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .lb-topo b { display: block; font-size: 20px; font-weight: 800; color:rgb(var(--t0f172a,15 23 42)); } .lb-topo small { color:rgb(var(--t566479,86 100 121)); font-size: 12px; }
     .lb-topo > span { font-size: 12px; font-weight: 700; color:rgb(var(--t0f766e,15 118 110)); background:rgb(var(--fccfbf1,204 251 241)); padding: 4px 10px; border-radius:999px; }
@@ -542,7 +542,7 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
     /* "Começar" não encosta na faixa da unidade */
     .tl-no-w.tem-comecar { margin-top: 26px; }
     /* Modo foco da lição: só a lição na tela (ver focoLicao em app/trilha.js) */
-    body.up-licao #lang-nav, body.up-licao #lang-row, body.up-licao #up-q { display: none !important; }
+    body.up-licao #lang-row { display: none !important; }
     /* O botão Verificar fica sempre à vista, mesmo quando as opções passam da tela */
     body.up-licao .tl-rod { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background:linear-gradient(to top, rgb(var(--ff6f7fc,246 247 252)) 72%, rgb(var(--ff6f7fc,246 247 252) / 0)); }
     body.up-licao .tl-fb { scroll-margin-bottom: 16px; }
@@ -562,7 +562,7 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 #app-shell {box-shadow:none;padding-bottom:calc(var(--barra) + 24px)}
 
 /* Cabeçalho */
-#app-shell>header {background:var(--q-sup);border-color:var(--q-linha);backdrop-filter:none;padding:8px 8px 8px 16px;display:block}
+#app-shell>header {background:var(--q-sup);border-color:var(--q-linha);backdrop-filter:none;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px 16px;display:block}
 #app-shell>header>div:first-child {min-height:48px}
 #app-title {font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--q-ink)}
 .up-topo-bts {display:flex}
@@ -570,27 +570,18 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 body:not(.up-casa) #abrir-menu {display:none}
 #lesson-row {padding-right:8px}
 
-/* Seções de cada área: logo abaixo do cabeçalho */
-#es-nav,#lang-nav {margin:4px 8px 0 -8px}
-#es-nav>div,#lang-nav>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#es-nav .es-nav-btn,#lang-nav .nav-btn {display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:0 4px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--q-suave);background:transparent}
-#es-nav .es-nav-btn span,#lang-nav .nav-btn span {font-size:14px}
-#es-nav svg,#lang-nav svg {width:18px;height:18px;margin:0;flex:none}
-#es-nav [aria-current=page],#lang-nav .nav-btn.text-indigo-600 {background:var(--q-sutil);color:var(--q-tinta)}
-
 /* Barra das áreas: Conversa, Universidade e Idiomas */
 #areas {position:fixed;z-index:40;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:680px;height:var(--barra);display:flex;gap:4px;padding:6px 8px env(safe-area-inset-bottom,0px);background:var(--q-sup);border-top:1px solid var(--q-linha)}
-body:not(.up-casa,.up-licao) #areas {padding-right:66px}
 #areas button {flex:1 1 0;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--q-suave)}
 #areas svg {width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #areas #mode-switch {display:flex;flex:2 1 0;min-width:0;max-width:none;gap:4px;margin:0;padding:0;border-radius:0;background:none}
 #areas #ir-quantum[aria-current=page],body:not(.up-casa) #areas #mode-switch .on {background:var(--q-sutil);color:var(--q-tinta);box-shadow:none}
 .up-casa #areas #mode-switch .on {background:none;color:var(--q-suave);box-shadow:none}
-@media (max-width:359px) {#areas button {font-size:12px} body:not(.up-casa,.up-licao) #areas {padding-right:54px} #es-nav svg,#lang-nav svg {display:none}}
+@media (max-width:359px) {#areas button {font-size:12px}}
 
 /* Tela inicial */
-.up-abrindo #main-content,.up-abrindo #es-nav,.up-abrindo #lang-nav,.up-abrindo #lang-row,.up-abrindo #lesson-row,
-.up-casa #main-content,.up-casa #es-nav,.up-casa #lang-nav,.up-casa #lang-row,.up-casa #lesson-row {display:none!important}
+.up-abrindo #main-content,.up-abrindo #lang-row,.up-abrindo #lesson-row,
+.up-casa #main-content,.up-casa #lang-row,.up-casa #lesson-row {display:none!important}
 .up-casa #app-shell {height:100vh;height:100dvh;min-height:0;padding-bottom:var(--barra)}
 html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min-height:0}
 
@@ -602,6 +593,11 @@ html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min
 .es-primary {background:var(--q-cor)}
 .up-copia .es-link {display:block}
 .pc-bloco-aula .es-text {font-size:17px;line-height:1.65}
+
+/* Trilha: os botões da aula ficam lado a lado, embaixo do título; na revisão, o botão segue o cartão */
+.up-tu .es-mrow {display:block}
+.up-tu .es-mrow .up-tu-bts {display:flex;flex-flow:row wrap;gap:8px;margin-top:8px}
+html body .rv-sessao {min-height:0}
 
 /* Avisos rápidos: na faixa da barra, sem cobrir o conteúdo. Os toques passam por eles. */
 body.up-estudos #toast {max-width:680px;min-height:var(--barra)}
@@ -619,11 +615,9 @@ body.up-licao .tl-rod {bottom:var(--barra);padding-bottom:12px;background:var(--
   #app-shell {max-width:880px;padding-bottom:32px}
   #app-shell>header {padding:10px 28px;border-radius:0}
   #areas {top:0;left:0;bottom:0;transform:none;width:248px;height:auto;max-width:none;flex-direction:column;gap:6px;padding:24px 14px;border-top:0;border-right:1px solid var(--q-linha)}
-  body:not(.up-casa,.up-licao) #areas {padding-right:14px}
   #areas button {flex:none;width:100%;height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px}
   #areas #mode-switch {flex:none;flex-direction:column;gap:6px;min-width:0}
-  #areas button:hover,#es-nav .es-nav-btn:hover,#lang-nav .nav-btn:hover {background:var(--q-sutil)}
-  #es-nav,#lang-nav {max-width:480px;margin-left:0}
+  #areas button:hover {background:var(--q-sutil)}
   .up-casa #app-shell {max-width:none;padding-bottom:0}
   .up-casa #app-shell>header {width:100%}
   body.up-licao #app-shell {padding-bottom:16px}
@@ -670,20 +664,6 @@ body.up-licao #main-content {overflow-x:clip}
         <select id="lesson-select" aria-label="Selecionar aula" class="flex-1 min-w-0 text-sm font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2"></select>
         <div class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-2 rounded-lg whitespace-nowrap" id="mastery-pill">0% firme</div>
       </div>
-    <nav id="es-nav" style="display:none" aria-label="Seções da Universidade">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
-        <button type="button" data-es-tab="materiais" class="es-nav-btn"><i data-lucide="library" class="w-5 h-5 mb-0.5"></i><span>Biblioteca</span></button>
-      </div>
-    </nav>
-      <nav id="lang-nav" aria-label="Seções de Idiomas">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-tab="trilha" class="nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-tab="vocab" class="nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
-        <button type="button" data-tab="lessons" class="nav-btn"><i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i><span>Aulas</span></button>
-      </div>
-      </nav>
     </header>
 
     <main id="main-content" class="flex-1 px-4 py-4 space-y-4 overflow-x-hidden"></main>
@@ -2271,16 +2251,15 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="dados/recomendacoes.js?v=ee8f685d26"></script>
   <script src="app/pronuncia.js?v=219d71a5bc"></script>
   <script src="app/escrita.js?v=b1e3a3117b"></script>
-  <script src="app/trilha.js?v=f2d03bf13f"></script>
-  <script src="app/revisar.js?v=94306e0c58"></script>
-  <script src="app/recomendacoes.js?v=d87d9a3764"></script>
-  <script src="app/libras.js?v=544efb0a0e"></script>
+  <script src="app/trilha.js?v=d585f6a829"></script>
+  <script src="app/revisar.js?v=9811ffc399"></script>
+  <script src="app/recomendacoes.js?v=85a9bac4f2"></script>
+  <script src="app/libras.js?v=a807236109"></script>
   <script src="app/materiais.js?v=022a734e88"></script>
-  <script src="app/percurso.js?v=1625228c4f"></script>
-  <script src="app/conta.js?v=6f227ccdc5"></script>
-  <script src="app/universidade.js?v=05da30a8df"></script>
-  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
+  <script src="app/percurso.js?v=045d514c25"></script>
+  <script src="app/conta.js?v=880276d5e3"></script>
+  <script src="app/universidade.js?v=67a028922a"></script>
   <script src="app/consulta-aulas.js?v=70eb3678fd"></script>
-  <script src="app/consulta.js?v=687757357c"></script>
+  <script src="app/consulta.js?v=6273d5d88c"></script>
 </body>
 </html>

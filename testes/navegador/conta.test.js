@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, FICTICIOS, MARCAS, abrirQ } = require('./apoio');
 
 const WORKER = path.join(__dirname, '..', '..', '..', 'ponte', 'worker.js');
 const PONTE = 'https://ponte-q.exemplo.invalid';
@@ -36,7 +36,7 @@ async function aparelho(nav, srv, env, w, inicial) {
   await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade && window.UPConta);
   // Ativa a ponte deste aparelho pelo botão Q (como o estudante faz) e devolve a impressão para autorizar na ponte.
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await abrirQ(p);
   await p.locator('#up-q #modo').click();
   await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
   await p.locator('#up-q #cfgSalvar').click();
@@ -127,7 +127,7 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     env.TOKENS_SHA256 = cel.impressao;
     const q = cel.p.locator('#up-q');
     // Sem conta: o botão fica escondido.
-    await cel.p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(cel.p);
     assert.equal(await q.locator('#paraPC').isHidden(), true);
     await cel.p.evaluate(() => { const f = document.querySelector('#up-q').shadowRoot.getElementById('fechar'); f.click(); });
     await cel.p.evaluate(() => window.__universidade.irPara('trilha'));
@@ -135,7 +135,7 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     const codigo = (await cel.p.locator('#up-conta [data-conta="codigo"]').textContent()).trim();
     await botao(cel.p, 'anotei');
     await esperarMeta(cel.p, 'm.versao && m.enviado');
-    await cel.p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(cel.p);
     await q.locator('#paraPC').click();  // campo vazio: só avisa
     assert.match(await q.locator('#log').innerText(), /Escreva o pedido para o PC/);
     await q.locator('#campo').fill('criar nota resumo_u03');

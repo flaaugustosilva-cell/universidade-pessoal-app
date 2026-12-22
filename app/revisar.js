@@ -71,13 +71,13 @@
       <div class="rv-notas">${NOTAS.map(n => `<button class="rv-nota n${n.q} ${sugestao === n.q ? 'sug' : ''}" data-rv="nota" data-v="${n.q}">${n.t}</button>`).join('')}</div>`
       : `<div class="tl-rod">${c.modo === 'escrita' ? `<button class="tl-btn" data-rv="conferir" ${String(R.resposta).trim() ? '' : 'disabled'}>Conferir</button>` : `<button class="tl-btn" data-rv="mostrar">${c.modo === 'fala' && REC ? 'Mostrar resposta' : 'Mostrar resposta'}</button>`}</div>`;
     const pct = Math.round(R.i / R.fila.length * 100);
-    return `<div class="tl-sessao"><div class="tl-barra"><span class="rv-modo">${ROT[c.modo]}${c.novo ? ' · nova' : ''}</span><div class="tl-prog"><i style="width:${pct}%"></i></div><small class="rv-cont">${R.i + 1}/${R.fila.length}</small></div>
+    return `<div class="tl-sessao rv-sessao"><div class="tl-barra"><span class="rv-modo">${ROT[c.modo]}${c.novo ? ' · nova' : ''}</span><div class="tl-prog"><i style="width:${pct}%"></i></div><small class="rv-cont">${R.i + 1}/${R.fila.length}</small></div>
       ${pergunta}${resposta}</div>`;
   }
   function render(main) {
     main = main || document.getElementById('main-content');
     if (!R || R.lang !== lang() || R.lesson !== T.state.activeLessonId) montar(false);
-    main.innerHTML = atual() ? viewCartao() : viewVazio();
+    main.innerHTML = (window.__trilha ? window.__trilha.VOLTAR : '') + (atual() ? viewCartao() : viewVazio());
     const inp = document.getElementById('rv-in'); if (inp && R.fase === 'pergunta') inp.focus();
   }
 
@@ -97,7 +97,7 @@
         R.fala = best; R.fase = 'resposta';
       };
       rec.onerror = ev => { T.showToast && T.showToast(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Microfone bloqueado. Libere o microfone nas configurações do navegador.' : ev.error === 'no-speech' ? 'Não ouvi nada. Fale logo depois de tocar.' : 'Não consegui captar o áudio.'); };
-      rec.onend = () => { recAtivo = null; if (R) { R.ouvindo = false; render(); } };
+      rec.onend = () => { recAtivo = null; if (R) { R.ouvindo = false; if (T.state.activeTab === 'vocab') render(); } };
       rec.start();
     } catch (e) { recAtivo = null; T.showToast && T.showToast('Microfone indisponível aqui.'); }
   }

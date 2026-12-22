@@ -61,7 +61,7 @@ async function abrir(inicial) {
 }
 const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
 
-// Passa por todas as abas das duas áreas e abre/fecha cada unidade. As abas são lidas da tela.
+// Passa pelas telas das duas áreas e abre/fecha cada unidade.
 async function percorrer(p) {
   return p.evaluate(async () => {
     const espera = () => new Promise(r => setTimeout(r, 60));
@@ -69,10 +69,10 @@ async function percorrer(p) {
     const visitadas = [];
     for (const modo of ['estudos', 'idiomas', 'estudos']) {
       clica(document.querySelector(`#mode-switch [data-mode="${modo}"]`)); await espera();
-      const abas = [...document.querySelectorAll('[data-es-tab], #lang-nav [data-tab]')].filter(b => b.offsetParent !== null)
-        .map(b => b.dataset.esTab ? `[data-es-tab="${b.dataset.esTab}"]` : `#lang-nav [data-tab="${b.dataset.tab}"]`);
-      for (const s of [...new Set(abas)]) {
-        clica(document.querySelector(s)); await espera(); visitadas.push(s);
+      const telas = modo === 'idiomas' ? ['vocab', 'lessons', 'trilha'] : ['materiais', 'trilha'];
+      for (const s of telas) {
+        if (modo === 'idiomas') window.__trilha.irTela(s); else window.__universidade.irPara(s);
+        await espera(); visitadas.push(s);
         for (const u of [...document.querySelectorAll('[data-es="abrir-un"]')].map(b => b.dataset.v)) {
           clica(document.querySelector(`[data-es="abrir-un"][data-v="${u}"]`)); await espera();
           clica(document.querySelector('[data-es="fechar-un"]')); await espera();
@@ -94,7 +94,7 @@ test('linha de base: todos os IDs publicados sobrevivem ao uso de todas as pági
     for (const b of uni._unidade.blocos) for (const p of (uni[b].perguntas || [])) assert.ok(base.up_universidade_v1.srs[`q:${cod}:${b}:${p}`], `pergunta ${cod}:${b}:${p}`);
   }
   const visitadas = await percorrer(a.p);
-  assert.ok(visitadas.length >= 6, 'abas visitadas: ' + visitadas.join(' '));
+  assert.ok(visitadas.length >= 6, 'telas visitadas: ' + visitadas.join(' '));
   if (process.env.UP_MOSTRAR) console.log(visitadas.join(' '));
   assert.deepEqual(estudo(await armazenado(a.p)), base, 'navegar não pode mudar dados de estudo');
 

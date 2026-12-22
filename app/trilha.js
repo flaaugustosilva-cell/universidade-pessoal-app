@@ -185,6 +185,7 @@
     const us = unidades(), L = lang(), cur = atual(us), xh = xpHoje();
     const streak = T.state.lastDay === hoje() || T.state.lastDay === dstr(Date.now() - 864e5) ? (T.state.streak || 0) : 0;
     const fracos = Object.values(P[L].erros).filter(n => n > 0).length;
+    const devidas = [...new Set(T.LESSONS.flatMap(l => l.vocab || []))].filter(id => T.VOCAB[id] && T.VOCAB[id][L] && T.isDue(id, L)).length;
     let k = 0;
     // P2 (20/12/2026): unidades agrupadas por módulo do currículo, com o progresso de cada unidade.
     const MODS = ((window.UP_CURRICULO || {}).modulos || []), nomeMod = c => { const m = MODS.find(x => x.codigo === c); return m ? m.titulo : ''; };
@@ -205,8 +206,12 @@
         <div class="tl-stat"><span class="tl-fogo">${streak}</span><small>dias seguidos</small></div>
         <div class="tl-stat tl-meta">${anel(xh / P.meta)}<div><b>${xh}/${P.meta} XP</b><small>meta de hoje</small></div></div>
         <div class="tl-stat"><b>${T.state.xp}</b><small>XP total</small></div></div>
+      ${devidas ? `<button class="tl-fracos tl-revisar" data-tl="tela" data-v="vocab"><b>Revisar ${devidas} palavra${devidas > 1 ? 's' : ''}</b><span>Está na hora de lembrar em ${nomeL(L)}. Depois vêm palavras novas.</span></button>` : ''}
       ${fracos >= 2 ? `<button class="tl-fracos" data-tl="fracos"><b>Treinar pontos fracos</b><span>${fracos} palavras que você errou em ${nomeL(L)}</span></button>` : ''}
       <div class="tl-caminho">${caminho || '<p class="es-muted es-center">Ainda não há aulas de idiomas.</p>'}</div>
+      <div class="es-card tl-mais"><h3 class="es-h3">Praticar mais</h3><div class="up-tu-bts">
+        <button class="es-btn es-ghost es-sm" data-tl="tela" data-v="vocab">Revisar palavras</button>
+        <button class="es-btn es-ghost es-sm" data-tl="tela" data-v="lessons">Aulas, textos e filmes</button></div></div>
       <details class="es-card es-details tl-ajustes"><summary>Meta diária e como funciona</summary>
         <div class="es-chips">${METAS.map(m => `<button class="es-chip ${P.meta === m ? 'on' : ''}" data-tl="meta" data-v="${m}">${m} XP</button>`).join('')}</div>
         <p class="es-muted">Cada lição tem de 8 a 12 exercícios curtos e vale ${XP_LICAO} XP (mais ${XP_PERFEITA} se não errar). O que você erra volta no fim da lição e entra no treino de pontos fracos. A revisão de cada unidade dá prioridade às palavras mais erradas.</p>
@@ -322,17 +327,33 @@
     const inp = document.getElementById('tl-in'); if (inp && S && S.estado === 'respondendo') inp.focus();
   }
 
-  // Durante a lição só aparece a lição: some a barra de baixo, o seletor de idioma e o botão Q (trocar de idioma
+  // Durante a lição só aparece a lição: some a barra de baixo e o seletor de idioma (trocar de idioma
   // no meio descartava a lição sem aviso). Para sair, o ✕ continua pedindo confirmação.
   function focoLicao(on) { document.body.classList.toggle('up-licao', on); }
 
+  // Telas abertas de dentro da Trilha: vocab (revisar palavras) e lessons (aulas e recomendações). Cada uma volta com "← Trilha".
+  const VOLTAR = '<button type="button" class="es-btn es-ghost es-sm up-voltar" data-tl-tela="trilha">← Trilha</button>';
+  function irTela(tela) {
+    T.stopAllAudio && T.stopAllAudio();
+    if (tela === 'vocab') { T.state.activeLessonId = 'all'; if (window.__revisar) window.__revisar.reiniciar(); }
+    T.state.activeTab = tela; T.renderMain(); window.scrollTo(0, 0);
+  }
+  // Tocar em Idiomas, na barra, estando em Idiomas: volta à Trilha. No meio de uma lição não faz nada, para não perdê-la.
+  function inicio() {
+    if (S || (window.__libras && window.__libras.ativo())) return;
+    G = null; if (window.__escrita) window.__escrita.fechar();
+    irTela('trilha');
+  }
+
   // ---------------------------------------------------------------- eventos
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-tl-tela]'); if (b) irTela(b.dataset.tlTela); });
   const main = document.getElementById('main-content');
   main.addEventListener('click', ev => {
     if (T.state.activeTab !== 'trilha') return;
     const el = ev.target.closest('[data-tl]'); if (!el) return;
     const a = el.dataset.tl, us = unidades();
     if (a === 'licao') { G = null; const x = todasLicoes(us).find(y => y.key === el.dataset.v); if (x && liberada(us, x.key)) iniciar(x.key, `${x.unidade.cod} · ${x.nome}`, montarLicao(us, x)); }
+    else if (a === 'tela') irTela(el.dataset.v);
     else if (a === 'fracos') { const e = licaoPontosFracos(us); if (e) iniciar(null, 'Pontos fracos', e); }
     else if (a === 'escrita') { G = null; window.__escrita.abrir(el.dataset.v); }
     else if (a === 'guia') { G = el.dataset.v; render(); window.scrollTo(0, 0); }
@@ -363,6 +384,6 @@
   main.addEventListener('keydown', ev => { if (T.state.activeTab === 'trilha' && S && ev.key === 'Enter' && ev.target.id === 'tl-in' && S.resposta.trim()) { ev.preventDefault(); verificar(); } });
 
   if (['listen', 'speak', 'write'].includes(T.state.activeTab)) T.state.activeTab = 'trilha';
-  window.__trilha = { render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
+  window.__trilha = { VOLTAR, irTela, inicio, render: m => render(m), somarDia, testeFala: pct => resultadoFala({ pct, texto: '(teste)' }), sair: () => { S = null; G = null; }, get sessao() { return S; }, P, unidades, montarLicao: (key) => { const us = unidades(); const x = todasLicoes(us).find(y => y.key === key); return montarLicao(us, x); } };
   if (T.state.activeTab === 'trilha') T.renderMain();
 })();

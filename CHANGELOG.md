@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## Só a Trilha, bordas integradas e sem o botão Q (22/12/2026)
+
+- **Universidade e Idiomas têm só a Trilha.** As abas Revisar, Biblioteca e Aulas saíram. Nada foi apagado: a Trilha avisa
+  quando há algo para revisar, cada unidade abre as aulas e os materiais dela, e toda tela tem "← Trilha".
+- Tocar de novo em Universidade ou Idiomas, na barra de baixo, volta à Trilha.
+- **O botão Q flutuante saiu.** Para perguntar, use Conversa ou o botão "Perguntar sobre esta aula" (etapa ou unidade).
+- **Bordas do Android**: o App não pinta mais de roxo a faixa de baixo do sistema; ela segue o modo claro ou escuro do
+  aparelho. O Android aplica essa parte quando atualiza a instalação do App, o que pode levar um ou mais dias.
+
 ## Atualização do App sem misturar versões (22/12/2026)
 
 - **Correção**: logo depois de uma publicação, o celular podia abrir a página antiga com a conversa nova, e o visual saía quebrado.

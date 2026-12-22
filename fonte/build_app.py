@@ -22,7 +22,7 @@ Entrada:
   app/backup.js             backup integral e restauração segura (desfaz restauração interrompida ao abrir)
   dados/ids-legado.js       tabela congelada IDs antigos → permanentes
   dados/ids-publicados.json IDs já publicados (o build recusa ID removido ou repetido)
-  app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo botão Q)
+  app/consulta-aulas.js     pergunta a todas as aulas, sem rede e sem gravar (usado pelo QUANTUM)
   app/universidade.js       lógica da área Universidade
 Saída:
   index.html
@@ -56,7 +56,7 @@ def script(rel):
 
 
 # ---------------------------------------------------------------- identidade
-# 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas e o botão Q continuam). Endereço, chaves e IDs não mudam.
+# 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas continuam). Endereço, chaves e IDs não mudam.
 rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Quantum" />')
 rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Quantum</title>')
 rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl">')
@@ -180,21 +180,11 @@ rep('            <button id="lang-zh-btn" type="button" class="px-3 py-1.5 round
     '          <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>\n'
     '          <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>\n'
     '        </div>\n')
-# 22/12/2026: a barra de baixo passa a ser das áreas; as seções de cada área sobem para o cabeçalho.
-_nav = re.search(r'\n    <nav class="fixed bottom-0[^>]*>(.*?)\n    </nav>\n', s, re.S)
-s = s.replace(_nav.group(0), '\n')
-LANG_NAV = '      <nav id="lang-nav" aria-label="Seções de Idiomas">' + _nav.group(1) + '\n      </nav>\n'
-
-ES_NAV = '''
-    <nav id="es-nav" style="display:none" aria-label="Seções da Universidade">
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-es-tab="trilha" class="es-nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-es-tab="revisar" class="es-nav-btn"><i data-lucide="layers" class="w-5 h-5 mb-0.5"></i><span>Revisar</span></button>
-        <button type="button" data-es-tab="materiais" class="es-nav-btn"><i data-lucide="library" class="w-5 h-5 mb-0.5"></i><span>Biblioteca</span></button>
-      </div>
-    </nav>
-'''
-rep('    </header>\n', ES_NAV.lstrip('\n') + LANG_NAV + '    </header>\n')
+# 22/12/2026: a barra de baixo é das áreas (Conversa, Universidade e Idiomas). Dentro de cada área existe só a
+# Trilha: revisões e materiais se abrem a partir dela, sem abas (pedido do Flavio).
+s, _n = re.subn(r'\n    <nav class="fixed bottom-0[^>]*>.*?\n    </nav>\n', '\n', s, flags=re.S)
+if _n != 1:
+    raise SystemExit('build: esperava uma barra de navegação na base, encontrei %d' % _n)
 AREAS = '''
     <nav id="areas" aria-label="Áreas do QUANTUM">
       <button type="button" id="ir-quantum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q3 0 3 3v9q0 3-3 3H9l-6 3V7q0-3 2-3ZM8 9h9M8 14h6"/></svg><span>Conversa</span></button>
@@ -228,18 +218,7 @@ rep('window.__trilingua = { checkAnswer, toneOptions, setTone, pyParse, nextSche
     'VOCAB, LESSONS, lessonById, speakText, stopAllAudio, addXP, showToast, '
     'computeSimilarity, SpeechRecognitionAPI, getActiveLesson, rateCard, getSrs, isDue, saveState, newToday, levelOf, NEW_PER_DAY };')
 
-# ---------------------------------------------------------------- Trilha de idiomas (app/trilha.js): aba nova e padrão da área Idiomas
-rep('''      <div class="grid grid-cols-5 gap-1">
-        <button type="button" data-tab="vocab" class="nav-btn">''',
-    '''      <div class="grid gap-1 up-grid6">
-        <button type="button" data-tab="trilha" class="nav-btn"><i data-lucide="route" class="w-5 h-5 mb-0.5"></i><span>Trilha</span></button>
-        <button type="button" data-tab="vocab" class="nav-btn">''')
-# Ouvir, Falar e Escrever passam para dentro da Trilha: as abas saem da navegação (o código do motor fica, sem uso)
-rep('''        <button type="button" data-tab="listen" class="nav-btn"><i data-lucide="headphones" class="w-5 h-5 mb-0.5"></i><span>Ouvir</span></button>
-        <button type="button" data-tab="speak" class="nav-btn"><i data-lucide="mic" class="w-5 h-5 mb-0.5"></i><span>Falar</span></button>
-        <button type="button" data-tab="write" class="nav-btn"><i data-lucide="pen-tool" class="w-5 h-5 mb-0.5"></i><span>Escrever</span></button>
-''', '')
-rep('<div class="grid gap-1 up-grid6">', '<div class="grid grid-cols-3 gap-1">')
+# ---------------------------------------------------------------- Trilha de idiomas (app/trilha.js): tela única da área Idiomas
 rep("      activeTab: 'vocab',", "      activeTab: 'trilha',")
 rep("        if (state.activeTab === 'vocab') renderVocabView(main);",
     "        const libras = !!(window.__libras && window.__libras.ativo());\n"
@@ -472,7 +451,7 @@ antes = (script('app/nucleo.js') + script('app/migracoes.js') + script('dados/id
 rep('  <script>\n', antes + '  <script>\n')
 rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
-    + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
+    + "</body>")
 
 # 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,
 # a página se recarrega só se a pessoa ainda não tocou nem digitou, para não perder uma conversa. Senão, vale na próxima abertura.

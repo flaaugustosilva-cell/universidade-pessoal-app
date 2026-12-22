@@ -93,7 +93,7 @@
     .up-langrow button[data-up-lang="en"].on { background: #4f46e5; border-color: #4f46e5; color: #fff; }
     .up-langrow button[data-up-lang="zh"].on { background: #be123c; border-color: #be123c; color: #fff; }
     .up-langrow button[data-up-lang="libras"].on { background: #0f766e; border-color: #0f766e; color: #fff; }
-    body.up-libras #lang-nav, body.up-libras #lesson-row { display: none !important; }
+    body.up-libras #lesson-row { display: none !important; }
     .lb-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .lb-topo b { display: block; font-size: 20px; font-weight: 800; color: #0f172a; } .lb-topo small { color: #64748b; font-size: 12px; }
     .lb-topo > span { font-size: 12px; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 4px 10px; border-radius: 999px; }
@@ -178,7 +178,7 @@
     /* "Começar" não encosta na faixa da unidade */
     .tl-no-w.tem-comecar { margin-top: 26px; }
     /* Modo foco da lição: só a lição na tela (ver focoLicao em app/trilha.js) */
-    body.up-licao #lang-nav, body.up-licao #lang-row, body.up-licao #up-q { display: none !important; }
+    body.up-licao #lang-row { display: none !important; }
     /* O botão Verificar fica sempre à vista, mesmo quando as opções passam da tela */
     body.up-licao .tl-rod { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #f6f7fc 72%, rgba(246,247,252,0)); }
     body.up-licao .tl-fb { scroll-margin-bottom: 16px; }

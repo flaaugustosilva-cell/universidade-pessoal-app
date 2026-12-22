@@ -1,4 +1,4 @@
-// QUANTUM: a tela inicial do app e, dentro das áreas de estudo, o botão Q. É a mesma peça nos dois lugares
+// QUANTUM: a tela inicial do app e, dentro das áreas de estudo, a janela aberta por "Perguntar sobre a aula". É a mesma peça nos dois lugares
 // (o conteúdo muda de lugar na página), mas cada lugar guarda a própria conversa. Dois modos:
 // - "Aulas": pergunta a todo o material distribuído com a página (app/consulta-aulas.js). Sem rede e sem gravar nada.
 // - "IA" (Q1, opcional): conversa com IA generativa pela ponte privada do estudante (Cloudflare -> Groq).
@@ -54,7 +54,6 @@
       .so-icone{display:inline-grid;place-items:center;flex:none;width:44px;padding:0;border:0;background:transparent;color:var(--q-suave)}
       .so-icone[aria-pressed="true"]{background:var(--q-sutil);color:var(--q-tinta)}
       .principal{background:var(--q-cor);border-color:var(--q-cor);color:#fff}
-      #abrir{position:fixed;bottom:calc(8px + max(0px,env(safe-area-inset-bottom) - 6px));right:max(10px,calc(50% - 328px));z-index:60;width:48px;height:48px;padding:0;background:var(--q-cor);color:#fff;border:0;border-radius:16px;font:bold 23px Georgia}
       dialog{position:fixed;inset:auto max(10px,calc(50% - 330px)) max(10px,env(safe-area-inset-bottom)) auto;margin:0;padding:0;width:min(430px,calc(100vw - 20px));max-width:none;max-height:92vh;max-height:92dvh;border:1px solid var(--q-linha);border-radius:24px;color:var(--q-ink);background:var(--q-fundo);font:16px/1.5 system-ui;box-shadow:0 10px 48px #0a0e2040;overflow:auto}
       dialog::backdrop{background:#0a0e2080}
       header,nav,.linha{display:flex;align-items:center;gap:8px;padding:12px}
@@ -109,8 +108,8 @@
       #previaSempre{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--q-cor)}
       #folha .linha{padding:0;flex-wrap:wrap}#folha .linha button{flex:1 1 130px;min-height:50px}
       code{font-size:13px;overflow-wrap:anywhere;user-select:all}
-      @media(max-width:359px){#abrir{right:6px;width:44px;height:44px;bottom:calc(10px + max(0px,env(safe-area-inset-bottom) - 6px))}#modo svg{display:none}#log{padding:12px}#folha{padding:14px;gap:8px}}
-      @media(min-width:1024px){#abrir{right:32px;bottom:32px;width:56px;height:56px;font-size:26px}dialog{inset:auto 32px 32px auto}}
+      @media(max-width:359px){#modo svg{display:none}#log{padding:12px}#folha{padding:14px;gap:8px}}
+      @media(min-width:1024px){dialog{inset:auto 32px 32px auto}}
       #casa{display:flex;flex-direction:column;flex:1;min-height:0;color:var(--q-ink);background:var(--q-fundo);font:16px/1.5 system-ui}
       #casa #corpo{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
       #casa #corpo>*{flex-shrink:0}
@@ -120,7 +119,6 @@
       @media(min-width:1024px){#casa form{margin-bottom:12px}#casa #previa{align-items:center}#casa #folha{border-radius:26px;padding:28px}}
       [hidden]{display:none!important}
     </style>
-    <button id="abrir" aria-label="Abrir QUANTUM" aria-haspopup="dialog">Q</button>
     <dialog aria-label="QUANTUM">
       <header><div><b>QUANTUM</b><small id="sub">Consulta local às aulas</small></div><button id="menuQ" class="so-icone" type="button" aria-label="Menu da conversa" aria-expanded="false">${ICONE.menu}</button><button id="fechar" class="so-icone" aria-label="Fechar">${ICONE.fechar}</button></header>
       <div id="corpo">
@@ -652,11 +650,12 @@
     if (typeof atualizarParaPC === 'function') atualizarParaPC();
     tela.showModal();
     const avisos = document.getElementById('up-avisos');
-    if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche o Q para lê-lo.','aviso');
+    if (avisos && avisos.textContent.trim()) mostrar('Há um aviso de proteção dos seus dados na tela. Feche esta janela para lê-lo.','aviso');
     if (!log.children.length) mostrar((livre || !temAulas ? 'Pergunte sobre qualquer assunto.' : 'Pergunte algo das suas aulas.') + ' Ao recarregar, a conversa desaparece.');
     ajustarModo(modo);
   }
-  get('#abrir').onclick = abrirQ;
+  // Sem botão flutuante (22/12/2026, pedido do Flavio): as telas de aula abrem o QUANTUM por aqui.
+  window.UPQ = Object.freeze({ abrir: abrirQ });
   // ------------------------------------------------------------------ tela inicial (22/12/2026, pedido do Flavio)
   // O app abre no QUANTUM; Universidade e Idiomas são áreas dentro dele. O endereço diz onde o estudante está:
   // sem nada = tela inicial; ./#estudar = última área de estudo; ./#quantum = tela inicial já pronta para escrever
@@ -676,7 +675,7 @@
     if (window.__trilingua && window.__trilingua.stopAllAudio) window.__trilingua.stopAllAudio();
     trocarConversa(true);
     get('#casa').prepend(get('#corpo'));
-    get('#casa').hidden = false; get('#abrir').hidden = true;
+    get('#casa').hidden = false;
     document.body.classList.add('up-casa');
     selecao = '';
     lerContexto(); atualizarParaPC();
@@ -694,7 +693,7 @@
   function mostrarArea() {
     if (emCasa) trocarConversa(false);
     tela.append(get('#corpo'));
-    get('#casa').hidden = true; get('#abrir').hidden = false;
+    get('#casa').hidden = true;
     document.body.classList.remove('up-casa');
     marcarBarra();
     window.scrollTo(0, 0);

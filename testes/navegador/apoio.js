@@ -49,4 +49,7 @@ async function menu(p, item) {
   await p.locator('#up-q ' + item).click();
 }
 
-module.exports = { servidor, menu, FICTICIOS, MARCAS, RAIZ };
+// A janela do QUANTUM sobre o estudo. O toque real no botão da aula está em so-trilha.test.js.
+const abrirQ = p => p.evaluate(() => window.UPQ.abrir());
+
+module.exports = { servidor, menu, abrirQ, FICTICIOS, MARCAS, RAIZ };

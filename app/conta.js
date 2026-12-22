@@ -5,7 +5,7 @@
 //
 // Regras:
 // 1. Entrar na conta num aparelho = digitar o código. O aparelho também precisa estar autorizado na ponte (o mesmo
-//    usado pelo botão Q). Revogar = tirar a impressão do aparelho na ponte ou "Sair da conta" no aparelho.
+//    usado pelo QUANTUM). Revogar = tirar a impressão do aparelho na ponte ou "Sair da conta" no aparelho.
 // 2. Receber: a cópia de outro aparelho é JUNTADA pelo backup integral (app/backup.js, modo "mesclar"): o que falta
 //    aqui entra, nada daqui é apagado e cada divergência fica guardada em "up_conflitos_restauracao". A junção só é
 //    gravada quando o estudante toca em "Atualizar" (o app recarrega), nunca no meio de uma atividade.
@@ -116,7 +116,7 @@
       const meta = lerMeta();
       if (!meta.ativa) return { estado: 'sem_conta' };
       const P = g.UPPonte, chave = await chaveGuardada();
-      if (!P || !P.configurada()) return fim('sem_ponte', 'Ative a IA no botão Q deste aparelho: a cópia central usa a mesma ponte.');
+      if (!P || !P.configurada()) return fim('sem_ponte', 'Ligue a IA online na Conversa deste aparelho: a cópia central usa a mesma ponte.');
       if (!chave) return fim('sem_chave', 'Digite o código da conta de novo neste aparelho.');
       let r;
       try { r = await P.cofre('GET'); } catch (e) { return fim('rede', 'Sem conexão com a ponte agora. Seus estudos continuam salvos neste aparelho.'); }
