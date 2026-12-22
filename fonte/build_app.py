@@ -474,20 +474,32 @@ rep('  </script>\n</body>',
     '  </script>\n' + script('vendor/hanzi-writer.min.js') + script('dados/pronuncia.js') + script('dados/recomendacoes.js') + script('app/pronuncia.js') + script('app/escrita.js') + script('app/trilha.js') + script('app/revisar.js') + script('app/recomendacoes.js') + script('app/libras.js') + script('app/materiais.js') + script('app/percurso.js') + script('app/conta.js') + script('app/universidade.js')
     + "  <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>\n</body>")
 
+# 22/12/2026: atualização sozinha. O sw.js serve a página e os scripts da mesma versão; quando uma versão nova fica pronta,
+# a página se recarrega só se a pessoa ainda não tocou nem digitou, para não perder uma conversa. Senão, vale na próxima abertura.
+rep("      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });\n", '''      let tocada = false;
+      ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { tocada = true; }, { capture: true, passive: true }));
+      const havia = !!navigator.serviceWorker.controller; // na primeira visita não há versão anterior para trocar
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia && !tocada) location.reload(); });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        // No Android o app fica dias aberto em segundo plano: ao voltar para ele, procura versão nova.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {}); });
+''')
+
 rep('</body>', script('app/consulta-aulas.js') + script('app/consulta.js') + '</body>')
 (root / 'index.html').write_text(s, encoding='utf-8', newline='\n')
 
 # Lista de arquivos para o service worker guardar (uso sem internet)
-assets = ['./app/consulta-aulas.js', './app/consulta.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
+assets = ['./app/consulta-aulas.js', './app/consulta.js', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './app/nucleo.js', './app/migracoes.js', './dados/ids-legado.js', './app/backup.js',
           './dados/curriculo.js', './dados/documentos.js', './dados/situacao.js', './dados/complementos.js', './dados/caderno.js', './dados/unidades/_registro.js', './dados/pronuncia.js', './dados/recomendacoes.js', './app/pronuncia.js', './app/trilha.js', './app/escrita.js', './vendor/hanzi-writer.min.js', './vendor/tracos.json', './app/revisar.js', './app/recomendacoes.js', './app/libras.js', './app/universidade.js',
           './dados/materiais-decisoes.js', './app/materiais.js', './app/percurso.js', './app/conta.js'] \
          + [f'./dados/unidades/{p.name}' for p in unidades] + [f'./dados/percursos/{p.name}' for p in percursos]
 sw = (root / 'sw.js').read_text(encoding='utf-8')
-sw = re.sub(r"const ASSETS = \[.*?\];", 'const ASSETS = ' + json.dumps(assets) + ';', sw, flags=re.S)
-# P3 (20/12/2026): o nome do cache acompanha a versão do index.html (que já leva o hash de cada script). Cada
-# publicação instala um service worker novo, que guarda o conjunto inteiro da versão nova antes de apagar o antigo:
-# sem internet, o app nunca mistura arquivos de versões diferentes.
-versao = hashlib.sha256(s.encode('utf-8')).hexdigest()[:10]
-sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw)
+# Cada arquivo leva o começo do seu SHA-256, que o sw.js confere ao instalar; o nome do cache resume a lista inteira. Assim,
+# qualquer mudança cria uma versão nova, guardada por completo antes de a antiga sair.
+lista = json.dumps({a: hashlib.sha256((root / a).read_bytes()).hexdigest()[:16] for a in assets})
+versao = hashlib.sha256(lista.encode('utf-8')).hexdigest()[:10]
+sw = re.sub(r"const ASSETS = [\[{].*?[\]}];", lambda _: 'const ASSETS = ' + lista + ';', sw, count=1, flags=re.S)
+sw = re.sub(r"const CACHE = '[^']*';", f"const CACHE = 'universidade-{versao}';", sw, count=1)
 (root / 'sw.js').write_text(sw, encoding='utf-8', newline='\n')
 print('ok index.html', len(s), 'bytes ·', len(unidades), 'unidades')

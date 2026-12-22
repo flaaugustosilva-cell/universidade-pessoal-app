@@ -1,5 +1,13 @@
 # Histórico de mudanças
 
+## Atualização do App sem misturar versões (22/12/2026)
+
+- **Correção**: logo depois de uma publicação, o celular podia abrir a página antiga com a conversa nova, e o visual saía quebrado.
+- Agora a página e os arquivos dela vêm sempre da mesma versão, guardada inteira e conferida no aparelho. Abre mais rápido.
+- A versão nova é buscada ao abrir o app ou ao voltar para ele, e entra sozinha. Se você já tocou na tela, ela espera a
+  próxima abertura, para não apagar a conversa.
+- Seus estudos não mudam.
+
 ## Novo visual do App (22/12/2026)
 
 - **Barra de baixo com as três áreas**: Conversa, Universidade e Idiomas, sempre no mesmo lugar (no computador, fica à esquerda).
