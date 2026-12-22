@@ -18,7 +18,7 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     for (const width of [320, 390, 1024]) {
       await p.setViewportSize({width, height:780});
       const q = await p.locator('#up-q #abrir').boundingBox();
-      const fim = await p.locator('[data-es-tab="materiais"]').boundingBox();
+      const fim = await p.locator('#mode-switch [data-mode="idiomas"]').boundingBox();
       assert.ok(fim.x + fim.width <= q.x);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
@@ -98,7 +98,7 @@ test('Lição de idiomas em modo foco: só a lição na tela, Continuar à vista
     const cont = p.locator('[data-tl="continuar"]');
     await p.waitForTimeout(600);
     const bc = await cont.boundingBox();
-    assert.ok(bc.y + bc.height <= 700 + 1, 'Continuar fora da tela');
+    assert.ok(bc.y + bc.height <= (await p.locator('#areas').boundingBox()).y + 1, 'Continuar atrás da barra ou fora da tela');
     await cont.click();
     assert.equal(await p.evaluate(() => scrollY), 0);
     // Ir para a Universidade no meio da lição: o botão Q volta e a lição continua ao retornar

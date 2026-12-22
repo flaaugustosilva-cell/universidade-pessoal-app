@@ -1020,6 +1020,12 @@
       abrirQ: () => { const b = botaoQ(); if (b) b.click(); else toast('O Q não está disponível neste aparelho agora.'); } });
   }
 
+  // Tela inicial do QUANTUM: onde o estudo parou (só código e título, sem respostas nem progresso) e o atalho para abrir.
+  window.UPContinuar = Object.freeze({
+    atual: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, d = c && unidadeDoc(c); return d ? Object.freeze({ codigo: c, titulo: d.titulo }) : null; },
+    abrir: () => { if (!PC || !PC.lista().length) return; const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
+  });
+
   // ---------------------------------------------------------------- eventos
   document.querySelectorAll('#mode-switch [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   document.querySelectorAll('#es-nav [data-es-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.esTab === 'trilha') S.unAberta = ''; irPara(b.dataset.esTab); }));

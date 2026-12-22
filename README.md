@@ -59,6 +59,8 @@ Só códigos do currículo: `Mxx.Uyy` (ex.: M01.U03). O conteúdo antes chamado 
 | `app/percurso.js`, `dados/percursos/` | Trilha da Universidade: percurso por unidade, Laboratório, acompanhamento e resumo para avaliação (Etapa 03; ver `docs/etapa03-trilha.md`) |
 | `app/materiais.js`, `dados/materiais-decisoes.js` | Biblioteca organizada pelas decisões aprovadas por ID (Próximas, Arquivo reversível) |
 | `app/trilha.js`, `fonte/trilha.css` | Trilha de lições de idiomas |
+| `fonte/visual.css` | Visual do App: cores claras e escuras, cabeçalho e barra das áreas (entra por último) |
+| `fonte/noturno.py` | Gera no build as cores do modo escuro a partir do CSS |
 | `app/pronuncia.js`, `dados/pronuncia.js` | Guia de pronúncia |
 | `app/libras.js` | Libras |
 | `app/escrita.js`, `vendor/` | Como escrever os caracteres (ordem dos traços, treino com o dedo, teclado pinyin); ver `vendor/LEIA-ME.md` |

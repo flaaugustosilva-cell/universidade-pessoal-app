@@ -37,7 +37,7 @@ async function aparelho(nav, srv, env, w, inicial) {
   await p.waitForFunction(() => window.__universidade && window.UPConta);
   // Ativa a ponte deste aparelho pelo botão Q (como o estudante faz) e devolve a impressão para autorizar na ponte.
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
-  await p.locator('#up-q #modoIA').click();
+  await p.locator('#up-q #modo').click();
   await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
   await p.locator('#up-q #cfgSalvar').click();
   await p.locator('#up-q #cfgImpressao').waitFor();

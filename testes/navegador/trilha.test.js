@@ -444,7 +444,7 @@ test('Aviso (toast) ocupa a faixa da navegação e não cobre o conteúdo', asyn
     await p.evaluate(() => window.__universidade.irPara('percurso'));
     await p.click('[data-es="pc-continuar"]');
     await guardar(p, 'u01-diagnostico', 'vejo', 'FICTICIO-TOAST');
-    const [t, nav2] = await p.evaluate(() => [document.getElementById('toast'), document.getElementById('es-nav')].map(e => e.getBoundingClientRect().toJSON()));
+    const [t, nav2] = await p.evaluate(() => [document.getElementById('toast'), document.getElementById('areas')].map(e => e.getBoundingClientRect().toJSON()));
     assert.ok(t.top >= nav2.top - 1 && t.bottom <= nav2.bottom + 1, 'o aviso fica dentro da faixa da navegação, sem cobrir conteúdo');
     assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('toast')).pointerEvents), 'none', 'toques passam para a navegação');
     assert.deepEqual(erros, []);

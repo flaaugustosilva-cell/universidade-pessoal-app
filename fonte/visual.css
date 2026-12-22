@@ -1,0 +1,88 @@
+
+/* ==================================================================================================
+   Visual do App QUANTUM (22/12/2026, desenho aprovado pelo Flavio: propostas do GPT e do Gemini juntas).
+   Fica por último, então vale sobre os estilos anteriores. As cores do modo escuro do restante do app
+   são geradas por fonte/noturno.py; aqui ficam as cores com nome (também usadas em app/consulta.js),
+   o cabeçalho e a barra das áreas.
+   ================================================================================================== */
+:root {color-scheme:light;--q-fundo:#f6f7fc;--q-sup:#fff;--q-sutil:#ecebfb;--q-ink:#192039;--q-suave:#4b5672;--q-linha:#d6daeb;--q-cor:#473bb7;--q-tinta:#3f33ad;--q-eu:#e4e2fd;--q-ok:#0b6b5d;--q-aviso:#fff6df;--q-aviso-linha:#d9a441;--q-aviso-tinta:#7a4a08;--barra:calc(66px + env(safe-area-inset-bottom,0px))}
+:root.dark {color-scheme:dark;--q-fundo:#10142a;--q-sup:#1a2038;--q-sutil:#2b2a5c;--q-ink:#f3f5fc;--q-suave:#b9c1d9;--q-linha:#3a4463;--q-cor:#5a4fd0;--q-tinta:#c5bfff;--q-eu:#302e6b;--q-ok:#86e3d0;--q-aviso:#33290f;--q-aviso-linha:#a97b25;--q-aviso-tinta:#ffdc94}
+/* O que rola para a vista (foco, Continuar da lição) para acima da barra, não atrás dela. */
+html {scroll-padding-bottom:var(--barra)}
+html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
+#app-shell {box-shadow:none;padding-bottom:calc(var(--barra) + 24px)}
+
+/* Cabeçalho */
+#app-shell>header {background:var(--q-sup);border-color:var(--q-linha);backdrop-filter:none;padding:8px 8px 8px 16px;display:block}
+#app-shell>header>div:first-child {min-height:48px}
+#app-title {font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--q-ink)}
+.up-topo-bts {display:flex}
+.up-topo-bts button {display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--q-ink)}
+body:not(.up-casa) #abrir-menu {display:none}
+#lesson-row {padding-right:8px}
+
+/* Seções de cada área: logo abaixo do cabeçalho */
+#es-nav,#lang-nav {margin:4px 8px 0 -8px}
+#es-nav>div,#lang-nav>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#es-nav .es-nav-btn,#lang-nav .nav-btn {display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:0 4px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--q-suave);background:transparent}
+#es-nav .es-nav-btn span,#lang-nav .nav-btn span {font-size:14px}
+#es-nav svg,#lang-nav svg {width:18px;height:18px;margin:0;flex:none}
+#es-nav [aria-current=page],#lang-nav .nav-btn.text-indigo-600 {background:var(--q-sutil);color:var(--q-tinta)}
+
+/* Barra das áreas: Conversa, Universidade e Idiomas */
+#areas {position:fixed;z-index:40;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:680px;height:var(--barra);display:flex;gap:4px;padding:6px 8px env(safe-area-inset-bottom,0px);background:var(--q-sup);border-top:1px solid var(--q-linha)}
+body:not(.up-casa,.up-licao) #areas {padding-right:66px}
+#areas button {flex:1 1 0;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--q-suave)}
+#areas svg {width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#areas #mode-switch {display:flex;flex:2 1 0;min-width:0;max-width:none;gap:4px;margin:0;padding:0;border-radius:0;background:none}
+#areas #ir-quantum[aria-current=page],body:not(.up-casa) #areas #mode-switch .on {background:var(--q-sutil);color:var(--q-tinta);box-shadow:none}
+.up-casa #areas #mode-switch .on {background:none;color:var(--q-suave);box-shadow:none}
+@media (max-width:359px) {#areas button {font-size:12px} body:not(.up-casa,.up-licao) #areas {padding-right:54px} #es-nav svg,#lang-nav svg {display:none}}
+
+/* Tela inicial */
+.up-abrindo #main-content,.up-abrindo #es-nav,.up-abrindo #lang-nav,.up-abrindo #lang-row,.up-abrindo #lesson-row,
+.up-casa #main-content,.up-casa #es-nav,.up-casa #lang-nav,.up-casa #lang-row,.up-casa #lesson-row {display:none!important}
+.up-casa #app-shell {height:100vh;height:100dvh;min-height:0;padding-bottom:var(--barra)}
+html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min-height:0}
+
+/* Universidade e aulas */
+#main-content>.es-card,.up-tu,.up-mod-cad {border:1px solid var(--q-linha);background:var(--q-sup)}
+.up-mod-cab,.up-mod:not([open]) .up-mod-cab,.tl-banner:not(.zh,.lb),.pc-banner {background:#3f3590}
+.up-hero .up-label,.up-mod-cab small,.tl-banner small {letter-spacing:0;text-transform:none;font-size:14px;font-weight:600}
+.up-hero button {background:#fff;color:#302d72;font-size:16px;min-height:48px}
+.es-primary {background:var(--q-cor)}
+.up-copia .es-link {display:block}
+.pc-bloco-aula .es-text {font-size:17px;line-height:1.65}
+
+/* Avisos rápidos: na faixa da barra, sem cobrir o conteúdo. Os toques passam por eles. */
+body.up-estudos #toast {max-width:680px;min-height:var(--barra)}
+
+/* Lição em modo foco: os botões de resposta param acima da barra das áreas */
+body.up-licao #app-shell {padding-bottom:calc(var(--barra) + 8px)}
+body.up-licao .tl-sessao {min-height:calc(100vh - 190px);min-height:calc(100dvh - 110px - var(--barra))}
+body.up-licao .tl-rod {bottom:var(--barra);padding-bottom:12px;background:var(--q-fundo)}
+/* O quadro de escrita continua claro: os traços do caractere são desenhados em tinta escura. */
+.dark .ec-quadro {color-scheme:light}
+
+/* Computador: cabeçalho no topo e áreas à esquerda, iguais em todas as telas */
+@media (min-width:1024px) {
+  body {padding:0 0 0 248px}
+  #app-shell {max-width:880px;padding-bottom:32px}
+  #app-shell>header {padding:10px 28px;border-radius:0}
+  #areas {top:0;left:0;bottom:0;transform:none;width:248px;height:auto;max-width:none;flex-direction:column;gap:6px;padding:24px 14px;border-top:0;border-right:1px solid var(--q-linha)}
+  body:not(.up-casa,.up-licao) #areas {padding-right:14px}
+  #areas button {flex:none;width:100%;height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px}
+  #areas #mode-switch {flex:none;flex-direction:column;gap:6px;min-width:0}
+  #areas button:hover,#es-nav .es-nav-btn:hover,#lang-nav .nav-btn:hover {background:var(--q-sutil)}
+  #es-nav,#lang-nav {max-width:480px;margin-left:0}
+  .up-casa #app-shell {max-width:none;padding-bottom:0}
+  .up-casa #app-shell>header {width:100%}
+  body.up-licao #app-shell {padding-bottom:16px}
+  body.up-licao .tl-rod {bottom:0}
+  html {scroll-padding-bottom:0}
+}
+#lang-row {margin:4px 8px 0 0}
+#lang-row button {min-height:44px;font-size:14px}
+body.up-licao #lang-row {display:none!important}
+/* Sem isto o conteúdo vira a própria área de rolagem e o botão Verificar não acompanha a tela. */
+body.up-licao #main-content {overflow-x:clip}
