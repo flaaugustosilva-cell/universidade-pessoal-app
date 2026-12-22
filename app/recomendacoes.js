@@ -1,4 +1,4 @@
-// Universidade Pessoal — aba Aulas (Idiomas): recomendações de aulas, textos, livros, filmes e séries.
+// Universidade Pessoal — Aulas e recomendações (Idiomas, abertas pela Trilha): recomendações de aulas, textos, livros, filmes e séries.
 // Dados em dados/recomendacoes.js (sugestões V0). O estudante marca cada item como
 // "Quero ver", "Vendo" ou "Concluído" (localStorage 'up_recomendacoes_v1'). Isso registra o uso,
 // não indica domínio (D0–D5). As notas de gramática das unidades continuam no fim da aba.
@@ -42,7 +42,7 @@
     main = main || document.getElementById('main-content');
     const l = T.state.targetLang === 'zh' ? 'zh' : 'en';
     const marcados = lista(l).filter(x => R.marcas[x.id]).length;
-    main.innerHTML = `<div class="rv-topo"><b>Aulas e recomendações · ${nomeL(l)}</b><small>Aulas, textos, livros, filmes e séries ligados aos seus estudos</small></div>
+    main.innerHTML = `${window.__trilha ? window.__trilha.VOLTAR : ''}<div class="rv-topo"><b>Aulas e recomendações · ${nomeL(l)}</b><small>Aulas, textos, livros, filmes e séries ligados aos seus estudos</small></div>
       <div class="es-card"><p class="es-muted">Sugestões para praticar ${nomeL(l)} fora do app (nível V0: identificadas, ainda não consultadas por você). Os links abrem a página oficial ou uma busca. Marque o que quer ver e o que já concluiu${marcados ? ` (${marcados} marcados)` : ''}. Isso registra uso, não domínio (D0–D5).</p></div>
       ${l === 'zh' && window.__escrita ? `<div class="es-card ec-atalho"><b>Como escrever os caracteres</b><p class="es-muted">Ordem dos traços com animação, treino com o dedo e como usar o teclado pinyin.</p>
         <div class="ec-bts"><button class="es-btn es-primary es-sm" data-ec-abrir="mao">✍️ À mão</button><button class="es-btn es-ghost es-sm" data-ec-abrir="teclado">⌨️ Pelo teclado</button></div></div>` : ''}

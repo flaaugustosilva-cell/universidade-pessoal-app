@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, menu, FICTICIOS } = require('./apoio');
+const { servidor, menu, FICTICIOS, abrirQ } = require('./apoio');
 const manifesto = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'manifest.webmanifest'), 'utf8');
 
 const PONTE = 'https://ponte-q.exemplo.invalid';
@@ -36,7 +36,7 @@ async function comApp(caminho, fazer) {
 }
 
 test('conversa livre manda só a pergunta, sem aula, e não mistura com a conversa da aula', () => comApp('#estudar', async ({ p, q, pedidos, configurar, perguntar }) => {
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await abrirQ(p);
   assert.equal(await q('#livre').getAttribute('hidden'), '');  // só no modo IA
   await q('#modo').click();
   await configurar();
@@ -91,7 +91,7 @@ test('na conversa livre, a avaliação sem consulta e a falta de internet contin
   await p.locator('#mode-switch [data-mode=estudos]').click();
   await p.evaluate(() => window.__universidade.irPara('exercicios'));
   await p.click('[data-es="exsub"][data-v="revisar"]');
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await abrirQ(p);
   await q('#modo').click();
   await q('#campo').fill('Oi'); await q('#buscar').click();
   assert.match(await q('#log').innerText(), /a IA fica pausada/);
@@ -104,7 +104,6 @@ test('o app abre no QUANTUM; Universidade e Idiomas ficam dentro dele, com Volta
     assert.equal(await q('#casa').isVisible(), sim, 'tela inicial');
     assert.equal(await p.locator('#main-content').isVisible(), !sim, 'área de estudo');
     assert.equal(await p.locator('#ir-quantum').getAttribute('aria-current') === 'page', sim);
-    assert.equal(await q('#abrir').isVisible(), !sim);
   };
   await casa(true);
   // Sem a IA ligada, a tela inicial já responde pelas aulas.
@@ -126,7 +125,7 @@ test('o app abre no QUANTUM; Universidade e Idiomas ficam dentro dele, com Volta
   await perguntar('Oi');
   await p.locator('#mode-switch [data-mode=estudos]').click(); await casa(false);
   // No estudo, o botão Q começa nas aulas, com a própria conversa.
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await abrirQ(p);
   assert.equal(await q('#modo').getAttribute('data-modo'), 'aulas');
   assert.equal(await q('#log .eu').count(), 0);
   await q('#fechar').click();

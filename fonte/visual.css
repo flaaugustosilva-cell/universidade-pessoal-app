@@ -13,7 +13,7 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 #app-shell {box-shadow:none;padding-bottom:calc(var(--barra) + 24px)}
 
 /* Cabeçalho */
-#app-shell>header {background:var(--q-sup);border-color:var(--q-linha);backdrop-filter:none;padding:8px 8px 8px 16px;display:block}
+#app-shell>header {background:var(--q-sup);border-color:var(--q-linha);backdrop-filter:none;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px 16px;display:block}
 #app-shell>header>div:first-child {min-height:48px}
 #app-title {font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--q-ink)}
 .up-topo-bts {display:flex}
@@ -21,27 +21,25 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 body:not(.up-casa) #abrir-menu {display:none}
 #lesson-row {padding-right:8px}
 
-/* Seções de cada área: logo abaixo do cabeçalho */
-#es-nav,#lang-nav {margin:4px 8px 0 -8px}
-#es-nav>div,#lang-nav>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#es-nav .es-nav-btn,#lang-nav .nav-btn {display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;padding:0 4px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--q-suave);background:transparent}
-#es-nav .es-nav-btn span,#lang-nav .nav-btn span {font-size:14px}
-#es-nav svg,#lang-nav svg {width:18px;height:18px;margin:0;flex:none}
-#es-nav [aria-current=page],#lang-nav .nav-btn.text-indigo-600 {background:var(--q-sutil);color:var(--q-tinta)}
+/* Abas de cada área: só Trilha e Revisar */
+.up-abas {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 8px 0 -8px}
+html .up-abas button {display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;padding:0 4px;border-radius:12px;background:none;font-size:14px;font-weight:600;letter-spacing:0;color:var(--q-suave)}
+.up-abas span {font-size:14px}
+.up-abas svg {width:18px;height:18px;margin:0;flex:none}
+html .up-abas [aria-current=page],html .up-abas .nav-btn.text-indigo-600 {background:var(--q-sutil);color:var(--q-tinta)}
 
 /* Barra das áreas: Conversa, Universidade e Idiomas */
 #areas {position:fixed;z-index:40;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:680px;height:var(--barra);display:flex;gap:4px;padding:6px 8px env(safe-area-inset-bottom,0px);background:var(--q-sup);border-top:1px solid var(--q-linha)}
-body:not(.up-casa,.up-licao) #areas {padding-right:66px}
 #areas button {flex:1 1 0;min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--q-suave)}
 #areas svg {width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #areas #mode-switch {display:flex;flex:2 1 0;min-width:0;max-width:none;gap:4px;margin:0;padding:0;border-radius:0;background:none}
 #areas #ir-quantum[aria-current=page],body:not(.up-casa) #areas #mode-switch .on {background:var(--q-sutil);color:var(--q-tinta);box-shadow:none}
 .up-casa #areas #mode-switch .on {background:none;color:var(--q-suave);box-shadow:none}
-@media (max-width:359px) {#areas button {font-size:12px} body:not(.up-casa,.up-licao) #areas {padding-right:54px} #es-nav svg,#lang-nav svg {display:none}}
+@media (max-width:359px) {#areas button {font-size:12px}}
 
 /* Tela inicial */
-.up-abrindo #main-content,.up-abrindo #es-nav,.up-abrindo #lang-nav,.up-abrindo #lang-row,.up-abrindo #lesson-row,
-.up-casa #main-content,.up-casa #es-nav,.up-casa #lang-nav,.up-casa #lang-row,.up-casa #lesson-row {display:none!important}
+.up-abrindo #main-content,.up-abrindo .up-abas,.up-abrindo #lang-row,.up-abrindo #lesson-row,
+.up-casa #main-content,.up-casa .up-abas,.up-casa #lang-row,.up-casa #lesson-row {display:none!important}
 .up-casa #app-shell {height:100vh;height:100dvh;min-height:0;padding-bottom:var(--barra)}
 html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min-height:0}
 
@@ -53,6 +51,11 @@ html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min
 .es-primary {background:var(--q-cor)}
 .up-copia .es-link {display:block}
 .pc-bloco-aula .es-text {font-size:17px;line-height:1.65}
+
+/* Trilha: os botões da aula ficam lado a lado, embaixo do título; na revisão, o botão segue o cartão */
+.up-tu .es-mrow {display:block}
+.up-tu .es-mrow .up-tu-bts {display:flex;flex-flow:row wrap;gap:8px;margin-top:8px}
+html body .rv-sessao {min-height:0}
 
 /* Avisos rápidos: na faixa da barra, sem cobrir o conteúdo. Os toques passam por eles. */
 body.up-estudos #toast {max-width:680px;min-height:var(--barra)}
@@ -70,11 +73,10 @@ body.up-licao .tl-rod {bottom:var(--barra);padding-bottom:12px;background:var(--
   #app-shell {max-width:880px;padding-bottom:32px}
   #app-shell>header {padding:10px 28px;border-radius:0}
   #areas {top:0;left:0;bottom:0;transform:none;width:248px;height:auto;max-width:none;flex-direction:column;gap:6px;padding:24px 14px;border-top:0;border-right:1px solid var(--q-linha)}
-  body:not(.up-casa,.up-licao) #areas {padding-right:14px}
   #areas button {flex:none;width:100%;height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px}
   #areas #mode-switch {flex:none;flex-direction:column;gap:6px;min-width:0}
-  #areas button:hover,#es-nav .es-nav-btn:hover,#lang-nav .nav-btn:hover {background:var(--q-sutil)}
-  #es-nav,#lang-nav {max-width:480px;margin-left:0}
+  .up-abas {max-width:480px;margin-left:0}
+  #areas button:hover {background:var(--q-sutil)}
   .up-casa #app-shell {max-width:none;padding-bottom:0}
   .up-casa #app-shell>header {width:100%}
   body.up-licao #app-shell {padding-bottom:16px}

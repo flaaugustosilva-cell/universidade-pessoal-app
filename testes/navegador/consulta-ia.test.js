@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { chromium } = require('playwright');
-const { servidor, menu, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, menu, FICTICIOS, MARCAS, abrirQ } = require('./apoio');
 
 const PONTE = 'https://ponte-q.exemplo.invalid';
 
@@ -42,7 +42,7 @@ async function abrir(nav, srv, { configurar = true } = {}) {
     return rota.abort();
   });
   await p.goto(srv.url + '#estudar');
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await abrirQ(p);
   await p.locator('#up-q #modo').click();
   if (configurar) {
     await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
@@ -212,7 +212,7 @@ test('Q2.1: em "Revisar (sem consultar)" a IA fica pausada e nada é enviado', a
     await p.locator('#up-q #fechar').click();
     await p.evaluate(() => window.__universidade.irPara('exercicios'));
     await p.click('[data-es="exsub"][data-v="revisar"]');
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     await perguntar(p, 'Qual é a resposta?');
     assert.match(await p.locator('#up-q #log').innerText(), /IA fica pausada: responda primeiro/);
     assert.equal(await p.locator('#up-q #previa').isVisible(), false);
@@ -221,7 +221,7 @@ test('Q2.1: em "Revisar (sem consultar)" a IA fica pausada e nada é enviado', a
     // Saindo da avaliação, a IA volta.
     await p.locator('#up-q #fechar').click();
     await p.evaluate(() => window.__universidade.irPara('aulas'));
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     await perguntar(p, 'Agora sim');
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);
   } finally { await nav?.close(); await srv.fechar(); }
@@ -446,7 +446,7 @@ test('Q1.1: "não perguntar de novo" não cobre texto selecionado, outro destino
     // 1) texto selecionado na tela: a prévia volta, mostrando todo o texto, mesmo com a opção marcada
     await p.locator('#up-q #fechar').click();
     await p.evaluate(() => { const el = document.querySelector('h1, h2, p'); const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); });
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     await p.locator('#up-q #trecho').click();
     assert.equal(await p.locator('#up-q #previa').isVisible(), true);
     assert.match(await p.locator('#up-q #previaTexto').innerText(), /TODO o texto que você selecionou/);

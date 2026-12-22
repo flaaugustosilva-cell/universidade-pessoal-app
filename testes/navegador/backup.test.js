@@ -76,7 +76,7 @@ test('backup antigo da Universidade, restaurado pela área Idiomas com a opção
     un: {}, contrib: { 'AULA-001': [{ data: '2000-01-01', contribuicao: 'FICTICIO-A001' }] }, mapas: {}, pratica: {} };
   const { ctx, p, erros } = await abrir(FICTICIOS);
   await p.evaluate(() => { document.querySelector('#mode-switch [data-mode="idiomas"]').click(); });
-  await p.click('#lang-nav [data-tab="lessons"]');
+  await p.click('[data-tl="tela"][data-v="lessons"]');
   await escolher(p, '[data-rc="restaurar"]', arquivo('antigo-universidade.json', JSON.stringify(antigo)));
   await p.waitForSelector('[data-upb="migracoes"]', { state: 'attached' });
   assert.match(await p.textContent('[data-upb="migracoes"]'), /IDs permanentes/);
@@ -226,7 +226,7 @@ test('recuperação incompleta que não pode ser desfeita: aviso simples e nenhu
     const clica = s => { const e = document.querySelector(s); if (e) e.click(); };
     for (const t of ['exercicios', 'aulas', 'materiais', 'caderno']) { window.__universidade.irPara(t === 'caderno' ? 'trilha' : t); await espera(); }
     clica('#mode-switch [data-mode="idiomas"]'); await espera();
-    for (const t of ['trilha', 'vocab', 'lessons']) { clica(`#lang-nav [data-tab="${t}"]`); await espera(); }
+    for (const t of ['trilha', 'vocab', 'lessons']) { window.__trilha.irTela(t); await espera(); }
     clica('[data-rc="marca"]'); await espera();
     clica('#mode-switch [data-mode="estudos"]'); await espera();
   });

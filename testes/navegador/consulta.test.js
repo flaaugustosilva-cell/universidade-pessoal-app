@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS, MARCAS } = require('./apoio');
+const { servidor, FICTICIOS, MARCAS, abrirQ } = require('./apoio');
 
 test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', async () => {
   const srv = await servidor();
@@ -17,7 +17,7 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     await p.context().setOffline(true);
     const dados = () => p.evaluate(() => JSON.stringify(localStorage));
     const antes = await dados();
-    await p.getByRole('button',{name:'Abrir QUANTUM'}).click();
+    await abrirQ(p);
     await p.locator('#up-q #campo').fill('Popper');
     await p.locator('#up-q #buscar').click();
     assert.match(await p.locator('#up-q #log').innerText(), /cisne negro/);

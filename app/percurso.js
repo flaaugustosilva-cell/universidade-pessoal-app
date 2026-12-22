@@ -363,10 +363,11 @@
           <p class="es-text pc-instr">${esc(s.instrucao)}</p>
           ${lab && s.semIA ? `<p class="es-text pc-semia">${esc(s.semIA)}</p>` : ''}
           ${(s.pontos || []).length ? `<ol class="es-ol">${s.pontos.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
+          ${s.tipo !== 'avaliacao' && ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Perguntar sobre esta etapa</button>' : ''}
           <details class="es-details"><summary>Objetivo, tempo, recurso e evidência</summary>${viewFicha(p, s)}</details></div>
         <div class="es-card">${corpo}
           ${lab && s.modelo ? (respondeuTudo ? `<details class="es-details"><summary>Conferir com uma resposta-modelo</summary><p class="es-text">${esc(s.modelo)}</p><p class="es-muted">Compare e registre a revisão em "Corrigir ou completar". A original fica guardada.</p></details>` : '<p class="es-muted">A resposta-modelo aparece depois que você guardar todas as partes.</p>') : ''}
-          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o Q</b><p class="es-muted">Peça ao Q uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, use o campo de objeção acima.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o Q</button>' : '<p class="es-muted">O Q não está disponível neste aparelho agora.</p>'}</div>` : ''}
+          ${s.debate ? `<div class="pc-bloco"><b>Debate opcional com o QUANTUM</b><p class="es-muted">Peça ao QUANTUM uma objeção à sua síntese e registre o que mudou em "Recebi ajuda". Sem IA, use o campo de objeção acima.</p>${ctx.temQ() ? '<button class="es-btn es-ghost es-sm" data-es="pc-q">Abrir o QUANTUM</button>' : '<p class="es-muted">O QUANTUM não está disponível neste aparelho agora.</p>'}</div>` : ''}
           ${s.tipo !== 'avaliacao' ? viewAjudas(p, s) : ''}</div>
         <div class="es-row pc-acoes">${feito(r, s.id) ? `<button class="es-btn es-ghost" data-es="pc-desfeito" data-v="${esc(s.id)}">Desmarcar</button>` : `<button class="es-btn es-primary" data-es="pc-feito" data-v="${esc(s.id)}">Marcar etapa como feita</button>`}
           <button class="es-btn es-ghost" data-es="pc-voltar">Voltar à trilha</button></div>`;

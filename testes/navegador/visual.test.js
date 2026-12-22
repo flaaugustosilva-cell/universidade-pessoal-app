@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor, menu } = require('./apoio');
+const { servidor, menu, abrirQ } = require('./apoio');
 const PONTE = 'https://ponte-q.exemplo.invalid';
 
 async function comApp(opcoes, caminho, fazer) {
@@ -84,10 +84,9 @@ for (const tema of ['light', 'dark']) test(`contraste e largura no modo ${tema =
   await conferir('conversa');
   await p.click('#mode-switch [data-mode="estudos"]'); await conferir('trilha');
   for (const aba of ['aulas', 'percurso', 'exercicios', 'materiais']) { await p.evaluate(a => window.__universidade.irPara(a), aba); await conferir(aba); }
-  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click(); await conferir('Q sobre o estudo'); await q('#fechar').click();
+  await abrirQ(p); await conferir('Q sobre o estudo'); await q('#fechar').click();
   await p.click('#mode-switch [data-mode="idiomas"]'); await conferir('idiomas');
-  for (const aba of await p.locator('#lang-nav button').all()) { await aba.click(); await conferir('aba de idiomas'); }
-  await p.locator('#lang-nav button').first().click();
+  for (const t of ['vocab', 'lessons', 'trilha']) { await p.evaluate(x => window.__trilha.irTela(x), t); await conferir('idiomas: ' + t); }
   await p.click('.tl-no.atual'); await conferir('lição');
 }));
 

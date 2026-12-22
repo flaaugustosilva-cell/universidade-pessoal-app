@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { servidor } = require('./apoio');
+const { servidor, abrirQ } = require('./apoio');
 
 test('Q: 🎤 avisa no 1º uso, põe a fala no campo sem enviar e para ao fechar', async () => {
   const srv = await servidor(); const nav = await chromium.launch();
@@ -18,7 +18,7 @@ test('Q: 🎤 avisa no 1º uso, põe a fala no campo sem enviar e para ao fechar
       window.__falar = t => { window.__rec.onresult({ results: [[{ transcript: t }]] }); window.__rec.onend(); };
     });
     await p.goto(srv.url + '#estudar');
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     const mic = p.locator('#up-q #falar');
     await mic.click();
     assert.equal(await p.locator('#up-q #micAviso').isVisible(), true);
@@ -50,7 +50,7 @@ test('Q: sem reconhecimento de fala no navegador, o 🎤 não aparece', async ()
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
     await p.addInitScript(() => { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; });
     await p.goto(srv.url + '#estudar');
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     assert.equal(await p.locator('#up-q #falar').isHidden(), true);
   } finally { await nav.close(); await srv.fechar(); }
 });

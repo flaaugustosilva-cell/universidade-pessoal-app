@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
 const { chromium } = require('playwright');
-const { servidor, FICTICIOS } = require('./apoio');
+const { servidor, FICTICIOS, abrirQ } = require('./apoio');
 
 const PONTE = 'https://ponte-q.exemplo.invalid';
 
@@ -40,7 +40,7 @@ test('P7: imagem reduzida vai só na próxima pergunta, com prévia, e é descar
       externos.push(u); return rota.abort();
     });
     await p.goto(srv.url + '#estudar');
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     await p.locator('#up-q #modo').click();
     await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
     await p.locator('#up-q #cfgSalvar').click();
@@ -81,7 +81,7 @@ test('P7: arquivo que não é imagem é recusado sem enviar nada', async () => {
     const p = await nav.newPage();
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
     await p.goto(srv.url + '#estudar');
-    await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+    await abrirQ(p);
     await p.locator('#up-q #fotoArq').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('oi') });
     await p.locator('#up-q #log >> text=Não consegui usar essa imagem').waitFor();
     assert.equal(await p.locator('#up-q #fotoInfo').isHidden(), true);

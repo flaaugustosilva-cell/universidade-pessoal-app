@@ -37,7 +37,7 @@ test('Plano do dia: 1 hora, revisão devida, síntese, dia concluído e registro
     // A revisão devida (M01.U01, prevista para 2000-01-10) abre a unidade certa.
     await p.locator('.up-hoje [data-es="hoje-ir"][data-v="revisar"]').click();
     assert.equal((await estado(p)).unAberta, 'M01.U01');
-    await p.click('[data-es-tab="trilha"]'); // segundo toque no Caderno volta à lista
+    await p.click('#mode-switch [data-mode="estudos"]'); // segundo toque no Caderno volta à lista
     await p.locator('.up-hoje').waitFor();
 
     for (let i = 0; i < 5; i++) await p.locator(`.up-hoje [data-es="hoje-feito"][data-v="${i}"]`).click();
