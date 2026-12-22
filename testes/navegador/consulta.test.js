@@ -13,7 +13,7 @@ test('Q encontra aulas sem rede e preserva os cinco registros do aparelho', asyn
     await p.addInitScript(ini => {
       for (const [k,v] of Object.entries(ini)) localStorage.setItem(k, JSON.stringify(v));
     }, FICTICIOS);
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.context().setOffline(true);
     const dados = () => p.evaluate(() => JSON.stringify(localStorage));
     const antes = await dados();

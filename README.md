@@ -1,6 +1,7 @@
-# Universidade Pessoal
+# QUANTUM
 
-App de estudo da Universidade Pessoal (antigo TriLingua). Duas áreas:
+O app abre no **QUANTUM**, o assistente (`app/consulta.js`). Dentro dele ficam as duas áreas de estudo da
+Universidade Pessoal (antigo TriLingua):
 
 - **Universidade**: Currículo Progressivo (12 módulos, 114 unidades, 13 percursos disciplinares),
   registro de domínio por objetivo (NA, D0–D5) com data e evidência, revisões após 1, 7, 30 e 90 dias,

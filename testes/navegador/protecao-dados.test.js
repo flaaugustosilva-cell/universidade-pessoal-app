@@ -21,7 +21,7 @@ async function abrir(inicial, { antes } = {}) {
     if (!sessionStorage.getItem(marcador)) { localStorage.clear(); for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, v); sessionStorage.setItem(marcador, '1'); }
   }, [Object.fromEntries(Object.entries(inicial).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), 'up-teste-iniciado']);
   if (antes) await p.addInitScript(antes);
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade && window.__trilingua);
   return { ctx, p, erros };
 }

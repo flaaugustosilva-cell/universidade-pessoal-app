@@ -228,3 +228,12 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:#9f1239}
+
+/* Tela inicial do QUANTUM (22/12/2026): o app abre nele; Universidade e Idiomas ficam dentro. */
+#ir-quantum {display:flex;align-items:center;gap:6px;min-height:44px;color:#4439bd;font-size:28px;line-height:1}
+.up-abrindo #main-content,.up-abrindo #es-nav,.up-abrindo #lang-nav,.up-abrindo #mode-switch,.up-abrindo #lang-row,.up-abrindo #lesson-row,
+.up-casa #main-content,.up-casa #es-nav,.up-casa #lang-nav,.up-casa #mode-switch,.up-casa #lang-row,.up-casa #lesson-row,
+.up-casa #ir-quantum>span,.up-abrindo #ir-quantum>span {display:none!important}
+.up-casa #ir-quantum {pointer-events:none}
+.up-casa #app-shell {height:100vh;height:100dvh;min-height:0;padding-bottom:0}
+html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min-height:0}

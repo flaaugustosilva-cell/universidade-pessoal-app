@@ -1,4 +1,5 @@
-// Botão Q. Dois modos:
+// QUANTUM: a tela inicial do app e, dentro das áreas de estudo, o botão Q. É a mesma peça nos dois lugares
+// (o conteúdo muda de lugar na página), mas cada lugar guarda a própria conversa. Dois modos:
 // - "Aulas": pergunta a todo o material distribuído com a página (app/consulta-aulas.js). Sem rede e sem gravar nada.
 // - "IA" (Q1, opcional): conversa com IA generativa pela ponte privada do estudante (Cloudflare -> Groq).
 //   Só funciona depois de configurada neste aparelho. Cada envio mostra antes o que vai sair; nada do
@@ -17,7 +18,8 @@
       .map(e => ({...e, codigo:u.codigo, pontos:e.pontos.filter(p => p && !p.obsoleto),
         perguntas:e.perguntas.filter(q => q && !q.obsoleto)})))
     .filter(e => e.pontos.length && e.perguntas.length);
-  if (!aulas.length || document.getElementById('up-q')) return;
+  document.body.classList.remove('up-abrindo');
+  if (!aulas.length || document.getElementById('up-q')) return;  // sem o Q, o app abre direto no estudo
 
   const CHAVE_PONTE = 'quantum_ponte_v2';
   // A versão 1 guardava um código que funcionava como senha; ela é apagada e o aparelho precisa ser configurado de novo.
@@ -27,7 +29,7 @@
 
   const host = document.createElement('div');
   host.id = 'up-q';
-  document.body.append(host);
+  (document.getElementById('app-shell') || document.body).append(host);
   const ui = host.attachShadow({mode:'open'});
   ui.innerHTML = `
     <style>
@@ -66,11 +68,20 @@
       code{font-size:12px;overflow-wrap:anywhere;user-select:all}
       @media(max-width:359px){#abrir{right:6px;width:44px;height:44px;bottom:calc(10px + max(0px,env(safe-area-inset-bottom) - 6px))}}
       @media(min-width:1024px){#abrir{right:32px;bottom:32px;width:56px;height:56px;font-size:26px}}
+      #casa{display:flex;flex-direction:column;flex:1;min-height:0;color:#193452;background:white;font:15px/1.45 system-ui}
+      #casa #corpo{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+      #casa #corpo>*{flex-shrink:0}
+      #casa #log{flex:1 1 160px;min-height:160px;height:auto}
+      #casa #iaOpcoes{padding-bottom:10px}
+      #casa #iaOpcoes button{font-size:13px;padding:8px}
+      #areas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid #e5e7ef}
+      #areas button{background:#efefff;border-color:#dcdafa;color:#302d72}
       [hidden]{display:none!important}
     </style>
     <button id="abrir" aria-label="Abrir QUANTUM" aria-haspopup="dialog">Q</button>
     <dialog aria-label="QUANTUM">
       <header><div><b>QUANTUM</b><small id="sub">Consulta local às aulas</small></div><button id="fechar" aria-label="Fechar">×</button></header>
+      <div id="corpo">
       <div id="modos" class="linha" role="group" aria-label="Modo">
         <button id="modoAulas" aria-pressed="true">Minhas aulas</button>
         <button id="modoIA" aria-pressed="false">IA online</button>
@@ -123,7 +134,11 @@
       </div>
       <nav id="acoes"><button id="mais" type="button" aria-expanded="false">Revisar uma aula</button><button id="resumo">Resumo</button><button id="quiz">Me pergunte</button><button id="pista">Outra pista</button></nav>
       <form><input id="campo" aria-label="Pergunta" placeholder="Ex. O que é crença?" maxlength="400" autocomplete="off" required><button id="falar" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>🎤</button><button id="paraPC" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>💻</button><button id="buscar">Enviar</button><button id="parar" type="button" hidden>Parar</button></form>
-    </dialog>`;
+      </div>
+    </dialog>
+    <section id="casa" aria-label="QUANTUM" hidden>
+      <nav id="areas" aria-label="Áreas de estudo"><button type="button" data-area="estudos">Universidade</button><button type="button" data-area="idiomas">Idiomas</button></nav>
+    </section>`;
   const get = s => ui.querySelector(s);
   const tela = get('dialog'), log = get('#log'), escolha = get('#aula'), campo = get('#campo');
   aulas.forEach((a,i) => escolha.add(new Option(a.codigo+' · '+a.titulo, i)));
@@ -134,6 +149,7 @@
   // Conversa livre (22/12/2026): pergunta sobre qualquer assunto, sem mandar aula nem trecho. Usa o pedido qp/1, que a
   // ponte publicada já aceita sem contexto: não pede Deploy novo.
   let livre = false;
+  let emCasa = false; // true na tela inicial; false dentro das áreas de estudo
   // P7 (20/12/2026): uma imagem para a PRÓXIMA pergunta. Reduzida aqui (lado maior até 1024 px, JPEG), vai só
   // naquele pedido e é descartada logo depois: não entra no histórico, no backup nem em nada salvo no aparelho.
   let imagemAnexada = null, atualizarParaPC = null;
@@ -518,6 +534,8 @@
     let c = null;
     try { c = window.UPContexto && window.UPContexto.atual(); } catch (e) { c = null; }
     const onde = get('#onde');
+    // Na tela inicial não há aula nem revisão aberta.
+    if (emCasa) c = null;
     emAvaliacao = !!(c && (c.avaliacao === true || c.atividade === 'Revisar (sem consultar)'));
     if (!c || !c.area) { onde.hidden = true; onde.textContent = ''; return; }
     const partes = [c.area];
@@ -532,6 +550,7 @@
     if (i >= 0 && i !== escolha.selectedIndex && !historico.length) { escolha.selectedIndex = i; pista = pergunta = 0; }
   }
   function abrirQ() {
+    if (emCasa) return campo.focus();
     selecao = String((window.getSelection && window.getSelection()) || '').trim().slice(0, LIM.trecho);
     lerContexto();
     if (typeof atualizarParaPC === 'function') atualizarParaPC();
@@ -542,21 +561,75 @@
     ajustarModo(modo);
   }
   get('#abrir').onclick = abrirQ;
-  // Atalho do ícone no Android (manifest, "shortcuts") e endereço direto: ./#quantum abre já na conversa livre.
-  // Nada é enviado ao abrir. O endereço volta ao normal para o botão Voltar e o recarregar não reabrirem o Q.
-  function abrirPeloAtalho() {
-    if (location.hash !== '#quantum') return;
-    history.replaceState(history.state, '', location.pathname + location.search);
+  // ------------------------------------------------------------------ tela inicial (22/12/2026, pedido do Flavio)
+  // O app abre no QUANTUM; Universidade e Idiomas são áreas dentro dele. O endereço diz onde o estudante está:
+  // sem nada = tela inicial; ./#estudar = última área de estudo; ./#quantum = tela inicial já pronta para escrever
+  // (atalho do ícone no Android). Assim o botão Voltar e o recarregar funcionam. Nada é enviado nem gravado ao trocar.
+  const guardada = { casa: null, area: null };
+  function trocarConversa(paraCasa) {
+    calar(); pararMic(); interromper(); tirarImagem();
+    envioPendente = null; get('#previa').hidden = true;
+    guardada[emCasa ? 'casa' : 'area'] = { modo, livre, historico, semPrevia, destino, falas: [...log.childNodes] };
+    const g = guardada[paraCasa ? 'casa' : 'area'] || { modo: 'aulas', livre: false, historico: [], semPrevia: false, destino: lerPonte(), falas: [] };
+    ({ modo, livre, historico, semPrevia, destino } = g);
+    log.replaceChildren(...g.falas);
+    emCasa = paraCasa;
+  }
+  function mostrarCasa() {
+    if (tela.open) tela.close();
+    if (window.__trilingua && window.__trilingua.stopAllAudio) window.__trilingua.stopAllAudio();
+    trocarConversa(true);
+    get('#casa').prepend(get('#corpo'));
+    get('#casa').hidden = false; get('#abrir').hidden = true;
+    document.body.classList.add('up-casa');
+    selecao = '';
+    lerContexto(); atualizarParaPC();
+    // Com a IA ligada, a tela inicial começa na conversa livre; sem ela, na consulta às aulas, que funciona sem internet.
+    if (!lerPonte()) { livre = false; ajustarModo('aulas'); }
+    else if (!log.querySelector('.eu')) { livre = true; ajustarModo('ia'); }
+    else ajustarModo(modo);
+    if (!log.children.length) mostrar(lerPonte() ? 'Oi! Pergunte sobre qualquer assunto. Ao recarregar, a conversa desaparece.'
+      : 'Oi! Pergunte algo das suas aulas. Para conversar sobre qualquer assunto, toque em “IA online” e ligue a IA. Ao recarregar, a conversa desaparece.');
+    log.scrollTop = log.scrollHeight;
+    window.scrollTo(0, 0);
+  }
+  function mostrarArea() {
+    if (emCasa) trocarConversa(false);
+    tela.append(get('#corpo'));
+    get('#casa').hidden = true; get('#abrir').hidden = false;
+    document.body.classList.remove('up-casa');
+    window.scrollTo(0, 0);
+  }
+  function seguirEndereco() {
+    if (location.hash === '#estudar') { if (emCasa) mostrarArea(); return; }
+    const atalho = location.hash === '#quantum';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (!emCasa) mostrarCasa();
+    if (!atalho) return;
     if (!livre) { reiniciar(); livre = true; }
-    if (!tela.open) abrirQ();
     ajustarModo('ia');
     if (lerPonte()) campo.focus();
   }
-  window.addEventListener('hashchange', abrirPeloAtalho);
+  function irParaCasa() {
+    // Se o estudo foi aberto pela tela inicial, volta por onde veio; se abriu direto em ./#estudar, troca o endereço.
+    if (history.state && history.state.daCasa) return history.back();
+    history.replaceState(null, '', location.pathname + location.search);
+    seguirEndereco();
+  }
+  get('#areas').onclick = e => {
+    const b = e.target.closest('[data-area]'); if (!b) return;
+    const area = document.querySelector('#mode-switch [data-mode="' + b.dataset.area + '"]');
+    if (area) area.click();
+    history.pushState({ daCasa: true }, '', '#estudar');
+    seguirEndereco();
+  };
+  const voltar = document.getElementById('ir-quantum');
+  if (voltar) voltar.onclick = irParaCasa;
+  window.addEventListener('popstate', seguirEndereco); // também cobre a troca do endereço à mão
   tela.addEventListener('close', calar);
   get('#fechar').onclick = () => { calar(); if (emCurso) emCurso.abort(); tela.close(); };
   get('#modoAulas').onclick = () => ajustarModo('aulas');
-  get('#modoIA').onclick = () => ajustarModo('ia');
+  get('#modoIA').onclick = () => { if (emCasa && modo !== 'ia') { reiniciar(); livre = true; } ajustarModo('ia'); };
   // Trocar entre aula e conversa livre começa uma conversa nova: o que foi dito numa não vai junto na outra.
   get('#livre').onclick = () => {
     calar(); reiniciar(); livre = !livre; mostrarLivre();
@@ -628,7 +701,7 @@
             + (g ? ' Cota informada pela Groq: ' + g + ' por dia.' : '');
           marcarAutorizado(p, true);
           simplificar(true);
-          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && tela.open) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
+          setTimeout(() => { if (mesmaPonte(p, lerPonte()) && get('#cfgTecnico').hidden) { get('#cfg').hidden = true; if (modo === 'ia' && (tela.open || emCasa)) mostrar('IA online pronta. Já pode perguntar.'); } }, 2500);
         } else if (d.groq !== 'falha') {
           saida.textContent = typeof d.mensagem === 'string' ? d.mensagem.slice(0, 240) : 'A ponte não conseguiu fazer o teste agora.';
         } else {
@@ -740,5 +813,5 @@
   escolha.onchange = () => { pista = pergunta = 0; if (modo === 'aulas') get('#resumo').click(); };
   get('#quiz').onclick = () => mostrar(atual().codigo+' · '+atual().perguntas[pergunta++ % atual().perguntas.length].q);
   get('#pista').onclick = () => mostrar(atual().codigo+' · '+atual().pontos[pista++ % atual().pontos.length]);
-  abrirPeloAtalho();
+  seguirEndereco();
 })();

@@ -35,7 +35,7 @@ async function comApp(caminho, fazer) {
   } finally { await nav?.close(); await srv.fechar(); }
 }
 
-test('conversa livre manda só a pergunta, sem aula, e não mistura com a conversa da aula', () => comApp('', async ({ p, q, pedidos, configurar, perguntar }) => {
+test('conversa livre manda só a pergunta, sem aula, e não mistura com a conversa da aula', () => comApp('#estudar', async ({ p, q, pedidos, configurar, perguntar }) => {
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
   assert.equal(await q('#livre').isVisible(), false);  // só no modo IA
   await q('#modoIA').click();
@@ -65,19 +65,20 @@ test('conversa livre manda só a pergunta, sem aula, e não mistura com a conver
 }));
 
 test('atalho ./#quantum abre na conversa livre, sem enviar nada e sem reabrir ao recarregar', () => comApp('#quantum', async ({ p, q, pedidos, srv, configurar, perguntar }) => {
-  assert.equal(await q('dialog').isVisible(), true);
+  assert.equal(await q('#casa').isVisible(), true);
   assert.equal(await q('#cfg').isVisible(), true);  // ainda sem ponte: mostra como ligar
   assert.equal(p.url(), srv.url);
   await configurar();
-  await q('#fechar').click();
-  await p.evaluate(() => { location.hash = '#quantum'; });  // app já aberto
-  await q('dialog').waitFor();
+  await q('[data-area="estudos"]').click();
+  assert.equal(await q('#casa').isVisible(), false);
+  await p.evaluate(() => { location.hash = '#quantum'; });  // app já aberto, dentro do estudo
+  await q('#casa').waitFor();
   assert.equal(await q('#livre').getAttribute('aria-pressed'), 'true');
   assert.equal(pedidos.length, 0);
   await perguntar('Oi');
   assert.deepEqual(pedidos[0].contexto, {});
   await p.reload();
-  assert.equal(await q('dialog').isVisible(), false);
+  assert.equal(await q('#log .eu').count(), 0);
   assert.ok(JSON.parse(manifesto).shortcuts.some(a => a.url === './#quantum'));
 }));
 
@@ -87,11 +88,73 @@ test('na conversa livre, a avaliação sem consulta e a falta de internet contin
   await q('#campo').fill('crença'); await q('#buscar').click();
   assert.match(await q('#log').innerText(), /Sem internet agora/);
   await p.context().setOffline(false);
-  await q('#fechar').click();
+  await q('[data-area="estudos"]').click();
   await p.evaluate(() => window.__universidade.irPara('exercicios'));
   await p.click('[data-es="exsub"][data-v="revisar"]');
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  await q('#modoIA').click();
   await q('#campo').fill('Oi'); await q('#buscar').click();
   assert.match(await q('#log').innerText(), /a IA fica pausada/);
   assert.equal(pedidos.length, 0);
+}));
+
+test('o app abre no QUANTUM; Universidade e Idiomas ficam dentro dele, com Voltar e recarregar funcionando', () => comApp('', async ({ p, q, pedidos, configurar, perguntar }) => {
+  const erros = []; p.on('pageerror', e => erros.push(e.message));
+  const casa = async sim => {
+    assert.equal(await q('#casa').isVisible(), sim, 'tela inicial');
+    assert.equal(await p.locator('#main-content').isVisible(), !sim, 'área de estudo');
+    assert.equal(await p.locator('#mode-switch').isVisible(), !sim);
+    assert.equal(await q('#abrir').isVisible(), !sim);
+  };
+  await casa(true);
+  // Sem a IA ligada, a tela inicial já responde pelas aulas.
+  assert.equal(await q('#modoAulas').getAttribute('aria-pressed'), 'true');
+  await q('#modoIA').click();
+  assert.equal(await q('#livre').getAttribute('aria-pressed'), 'true');
+  await configurar();
+  await p.reload();
+  // Com a IA ligada, abre na conversa livre, sem enviar nada.
+  assert.equal(await q('#livre').getAttribute('aria-pressed'), 'true');
+  assert.equal(pedidos.length, 0);
+  await perguntar('Como o avião voa?');
+  assert.deepEqual(pedidos[0].contexto, {});
+
+  await q('[data-area="idiomas"]').click(); await casa(false);
+  assert.equal(await p.locator('#mode-switch .on').textContent(), 'Idiomas');
+  await p.reload(); await casa(false);           // recarregar continua no estudo
+  await p.goBack(); await casa(true);            // Voltar do Android
+  await perguntar('Oi');
+  await q('[data-area="estudos"]').click(); await casa(false);
+  // No estudo, o botão Q começa nas aulas, com a própria conversa.
+  await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
+  assert.equal(await q('#modoAulas').getAttribute('aria-pressed'), 'true');
+  assert.equal(await q('#log .eu').count(), 0);
+  await q('#fechar').click();
+  await p.getByRole('button', { name: 'Voltar ao QUANTUM' }).click();
+  await q('#casa').waitFor(); await casa(true);
+  assert.equal(await q('#log .eu').textContent(), 'Oi');  // a conversa da tela inicial continua
+  await perguntar('E agora?');
+  assert.equal(pedidos.at(-1).mensagens.length, 3);
+  // O progresso não muda por abrir no QUANTUM.
+  assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('up_universidade_v1')).un['M01.U01'].conclusao.data === '2000-01-02'));
+  assert.deepEqual(erros, []);
+}));
+
+test('./#estudar abre direto no estudo, e a seta leva ao QUANTUM; em lição de idiomas a tela inicial também aparece', () => comApp('#estudar', async ({ p, q }) => {
+  assert.equal(await q('#casa').isVisible(), false);
+  await p.evaluate(() => document.body.classList.add('up-licao'));
+  await p.getByRole('button', { name: 'Voltar ao QUANTUM' }).click();
+  assert.equal(await q('#casa').isVisible(), true);
+  assert.equal(new URL(p.url()).hash, '');
+  assert.ok(JSON.parse(manifesto).shortcuts.some(a => a.url === './#estudar'));
+}));
+
+test('na tela pequena, a prévia e os botões das áreas não se sobrepõem', () => comApp('', async ({ p, q, configurar }) => {
+  await p.setViewportSize({ width: 320, height: 568 });
+  await q('#modoIA').click(); await configurar(); await p.reload();
+  await q('#campo').fill('Oi'); await q('#buscar').click();
+  const [enviar, areas] = [await q('#enviar').boundingBox(), await q('#areas').boundingBox()];
+  assert.ok(enviar.y + enviar.height <= areas.y, 'Enviar à vista, acima das áreas');
+  assert.ok(areas.y + areas.height <= 568);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }));

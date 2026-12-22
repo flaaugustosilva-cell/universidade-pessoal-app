@@ -33,7 +33,7 @@ async function aparelho(nav, srv, env, w, inicial) {
     const resp = await w.atender(pedido, env);
     return rota.fulfill({ status: resp.status, headers: Object.fromEntries(resp.headers), body: Buffer.from(await resp.arrayBuffer()) });
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade && window.UPConta);
   // Ativa a ponte deste aparelho pelo botão Q (como o estudante faz) e devolve a impressão para autorizar na ponte.
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
