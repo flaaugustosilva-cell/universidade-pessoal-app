@@ -367,6 +367,15 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:#9f1239}
+
+/* Tela inicial do QUANTUM (22/12/2026): o app abre nele; Universidade e Idiomas ficam dentro. */
+#ir-quantum {display:flex;align-items:center;gap:6px;min-height:44px;color:#4439bd;font-size:28px;line-height:1}
+.up-abrindo #main-content,.up-abrindo #es-nav,.up-abrindo #lang-nav,.up-abrindo #mode-switch,.up-abrindo #lang-row,.up-abrindo #lesson-row,
+.up-casa #main-content,.up-casa #es-nav,.up-casa #lang-nav,.up-casa #mode-switch,.up-casa #lang-row,.up-casa #lesson-row,
+.up-casa #ir-quantum>span,.up-abrindo #ir-quantum>span {display:none!important}
+.up-casa #ir-quantum {pointer-events:none}
+.up-casa #app-shell {height:100vh;height:100dvh;min-height:0;padding-bottom:0}
+html body.up-casa #up-q {display:flex!important;flex-direction:column;flex:1;min-height:0}
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -556,13 +565,14 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-slate-100">
+  <script>if (location.hash !== '#estudar') { document.body.classList.add('up-abrindo'); addEventListener('load', () => document.body.classList.remove('up-abrindo')); }</script>
 
   <div id="app-shell" class="w-full max-w-md min-h-screen bg-slate-50 shadow-xl flex flex-col relative pb-28">
 
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 pt-3 pb-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm">
+          <button type="button" id="ir-quantum" aria-label="Voltar ao QUANTUM"><span aria-hidden="true">‹</span><img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm"></button>
           <div>
             <h1 id="app-title" class="text-base font-bold text-slate-900 leading-tight">Quantum</h1>
             <p id="app-sub" class="text-xs font-medium text-slate-500 whitespace-nowrap">PT → EN → 中文</p>
@@ -2184,6 +2194,6 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
   <script src="app/universidade.js?v=6a81caf233"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/consulta-aulas.js?v=70eb3678fd"></script>
-  <script src="app/consulta.js?v=cf70233d3d"></script>
+  <script src="app/consulta.js?v=bd969f1258"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ test('P7: imagem reduzida vai só na próxima pergunta, com prévia, e é descar
       }
       externos.push(u); return rota.abort();
     });
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await p.locator('#up-q #modoIA').click();
     await p.locator('#up-q #cfgUrl').fill(PONTE + '/');
@@ -80,7 +80,7 @@ test('P7: arquivo que não é imagem é recusado sem enviar nada', async () => {
   try {
     const p = await nav.newPage();
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await p.locator('#up-q #fotoArq').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('oi') });
     await p.locator('#up-q #log >> text=Não consegui usar essa imagem').waitFor();

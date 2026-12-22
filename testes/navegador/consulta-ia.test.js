@@ -41,7 +41,7 @@ async function abrir(nav, srv, { configurar = true } = {}) {
     externos.push(u);
     return rota.abort();
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
   await p.locator('#up-q #modoIA').click();
   if (configurar) {
@@ -421,7 +421,7 @@ test('Q1.1: código antigo (v1) é apagado ao abrir; desligar apaga a chave do a
     const pg = await nav.newPage();
     await pg.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('quantum_ponte_v1', JSON.stringify({ url: 'https://a.invalid', token: 'qp1_' + 'A'.repeat(43) })); } });
     await pg.route('**/*', rota => rota.request().url().startsWith(srv.url) ? rota.continue() : rota.abort());
-    await pg.goto(srv.url);
+    await pg.goto(srv.url + '#estudar');
     assert.equal(await pg.evaluate(() => localStorage.getItem('quantum_ponte_v1')), null);
     await pg.close();
     const { p } = await abrir(nav, srv);

@@ -26,7 +26,7 @@ async function abrir(inicial, { antes, rota } = {}) {
   if (rota) await p.route(rota.padrao, rota.fn);
   await p.addInitScript(ini => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, v); sessionStorage.setItem('ini', '1'); } }, inicial);
   if (antes) await p.addInitScript(antes);
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade);
   return { ctx, p, erros };
 }

@@ -20,7 +20,7 @@ test('Q: "Ouvir" fala a resposta em pt-BR, um segundo toque para, e fechar o Q p
         speak(u) { this.speaking = true; window.__falas.push({ texto: u.text, lang: u.lang, voz: u.voice && u.voice.lang }); },
         cancel() { this.speaking = false; window.__cancelados++; } } });
     });
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.getByRole('button', { name: 'Abrir QUANTUM' }).click();
     await p.locator('#up-q #mais').click();
     await p.locator('#up-q #resumo').click();

@@ -14,7 +14,7 @@ async function abrir(nav, srv) {
   }, FICTICIOS);
   const externos = [];
   await p.route('**/*', rota => rota.request().url().startsWith(srv.url) ? rota.continue() : (externos.push(rota.request().url()), rota.abort()));
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   return { p, externos };
 }
 const tudo = p => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));

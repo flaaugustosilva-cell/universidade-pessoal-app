@@ -55,7 +55,7 @@ async function abrir(inicial) {
   await p.addInitScript(([ini, marcador]) => {
     if (!sessionStorage.getItem(marcador)) { localStorage.clear(); for (const [k, v] of Object.entries(ini)) localStorage.setItem(k, v); sessionStorage.setItem(marcador, '1'); }
   }, [Object.fromEntries(Object.entries(inicial).map(([k, v]) => [k, texto(v)])), 'up-teste-iniciado']);
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   await p.waitForFunction(() => window.__universidade && window.__trilingua && window.UPBackup);
   return { ctx, p, erros };
 }

@@ -1,5 +1,14 @@
 # Histórico de mudanças
 
+## QUANTUM na frente (22/12/2026)
+
+- **O app abre no QUANTUM**, já pronto para conversar. **Universidade** e **Idiomas** são áreas dentro dele, nos botões de baixo.
+- Dentro do estudo, a seta ao lado do símbolo (ou o Voltar do Android) leva de volta ao QUANTUM. O botão Q continua lá.
+- A tela inicial e o botão Q das aulas guardam conversas separadas enquanto o app está aberto.
+- Com a IA ligada, a tela inicial começa na conversa livre; sem ela, na consulta às aulas, que funciona sem internet.
+- Atalho novo no ícone: **Estudar** (`./#estudar`), que abre direto na última área. `./#quantum` continua valendo.
+- Aulas, progresso, cópias e a prévia antes de enviar não mudaram.
+
 ## Botão Q · conversa livre e atalho no ícone (22/12/2026)
 
 - **IA online → Conversa livre**: pergunte sobre qualquer assunto, sem escolher aula. Vai só a pergunta (até 2.000 letras),

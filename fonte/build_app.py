@@ -52,7 +52,11 @@ def script(rel):
 # 16/12/2026: o app passa a se chamar Quantum (áreas Universidade e Idiomas e o botão Q continuam). Endereço, chaves e IDs não mudam.
 rep('<meta name="apple-mobile-web-app-title" content="TriLingua" />', '<meta name="apple-mobile-web-app-title" content="Quantum" />')
 rep('<title>TriLingua — Português → Inglês → Mandarim</title>', '<title>Quantum</title>')
-rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm">')
+rep('<div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">TL</div>', '<button type="button" id="ir-quantum" aria-label="Voltar ao QUANTUM"><span aria-hidden="true">‹</span><img src="icon-192.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl shadow-sm"></button>')
+# 22/12/2026: o app abre no QUANTUM (app/consulta.js). Até ele carregar, o estudo fica escondido para não piscar na tela;
+# se ele não carregar, o "load" mostra o estudo como antes.
+rep('<body class="min-h-screen flex flex-col items-center bg-slate-100">', '<body class="min-h-screen flex flex-col items-center bg-slate-100">\n'
+    "  <script>if (location.hash !== '#estudar') { document.body.classList.add('up-abrindo'); addEventListener('load', () => document.body.classList.remove('up-abrindo')); }</script>")
 rep('<h1 class="text-base font-bold text-slate-900 leading-tight">TriLingua</h1>', '<h1 id="app-title" class="text-base font-bold text-slate-900 leading-tight">Quantum</h1>')
 rep("a.download = 'trilingua-backup-' + today() + '.json';", "a.download = 'idiomas-backup-' + today() + '.json';")
 

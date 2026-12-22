@@ -42,7 +42,7 @@ async function abrir(nav, srv, { largura = 390, semQ = false, semDecisoes = fals
     }
     return r.continue();
   });
-  await p.goto(srv.url);
+  await p.goto(srv.url + '#estudar');
   return { p, erros, externos };
 }
 const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('up_universidade_v1')));

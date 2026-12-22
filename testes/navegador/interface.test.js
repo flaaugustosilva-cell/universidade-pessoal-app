@@ -14,7 +14,7 @@ test('Caderno compacto, aula da unidade e busca na biblioteca sem rede externa',
     p.on('pageerror', e => erros.push(e.message));
     p.setDefaultTimeout(7000);
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     for (const width of [320, 390, 1024]) {
       await p.setViewportSize({width, height:780});
       const q = await p.locator('#up-q #abrir').boundingBox();
@@ -76,7 +76,7 @@ test('Lição de idiomas em modo foco: só a lição na tela, Continuar à vista
     p.on('pageerror', e => erros.push(e.message));
     p.setDefaultTimeout(7000);
     await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
-    await p.goto(srv.url);
+    await p.goto(srv.url + '#estudar');
     await p.click('#mode-switch [data-mode="idiomas"]');
     for (const b of await p.locator('#lang-row button').all()) assert.ok((await b.boundingBox()).height >= 44);
     // "Começar" não encosta na faixa da unidade
